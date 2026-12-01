@@ -83,8 +83,8 @@ fn read_small(path: &Path) -> Option<String> {
 }
 
 fn installer_data(dir: &Path) -> (Option<String>, Option<String>) {
-    for rel in ["__Installer\\installerdata.xml", "Installer\\installerdata.xml"] {
-        if let Some(xml) = read_small(&dir.join(rel)) {
+    for sub in ["__Installer", "Installer"] {
+        if let Some(xml) = read_small(&dir.join(sub).join("installerdata.xml")) {
             return parse_installer_xml(&xml);
         }
     }
