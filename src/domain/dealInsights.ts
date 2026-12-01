@@ -53,7 +53,7 @@ export function opportunities(deals: Deal[], insights: Map<string, DealInsight>)
   return deals
     .filter((d) => {
       const i = insights.get(d.id);
-      return i && i.wanted && i.ownedIn.length === 0;
+      return i?.wanted && i.ownedIn.length === 0;
     })
     .sort((a, b) => b.discountPercent - a.discountPercent);
 }

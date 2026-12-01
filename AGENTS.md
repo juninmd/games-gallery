@@ -15,6 +15,7 @@ Games Gallery: desktop app (Tauri 2) that catalogs PC and console games, with co
 - UI only (no native detection or launch): `pnpm dev` (http://localhost:1420)
 - Native app: `pnpm tauri dev` (requires Rust + WebView2 on Windows)
 - Typecheck: `pnpm typecheck`
+- Lint: `pnpm lint` (Biome, lint only; a `biome-ignore` needs a reason)
 - Test: `pnpm test` (add `VITE_CHECK_COVERS=1` to also check cover URLs)
 - Smoke: `pnpm smoke` (typecheck + test + `smoke:live` + `smoke:native`)
 - Build: `pnpm build` (`tsc --noEmit && vite build`)
@@ -35,7 +36,7 @@ Games Gallery: desktop app (Tauri 2) that catalogs PC and console games, with co
 
 - Commits and PR titles: Conventional Commits (`feat(scope): ...`, `fix: ...`, `feat!: ...`).
 - `auto-release` computes the version and publishes from those commits: `feat` → minor, `fix`/`perf`/`revert` → patch, breaking → major. `docs`, `chore`, `ci` do not publish.
-- CI runs `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm typecheck`, `pnpm build`, and `cargo check --locked`.
+- CI runs `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `cargo clippy --all-targets -- -D warnings` and `cargo test`.
 
 ## Gotchas
 

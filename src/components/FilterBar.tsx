@@ -1,7 +1,7 @@
 import { Button, Checkbox, Select } from "@juninmd/sonido";
 import { m } from "motion/react";
-import { Box, LayoutGrid, List, Rows3, SlidersHorizontal, StretchHorizontal, X } from "lucide-react";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { Box, LayoutGrid, List, Rows3, SlidersHorizontal, StretchHorizontal, X, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo } from "react";
 import { facetsBy } from "../domain/facets";
 import { CLEARED_FILTER, hasActiveFilter, type SortKey } from "../domain/filter";
 import { PLATFORM_BY_ID } from "../domain/platforms";
@@ -19,12 +19,12 @@ const SORTS: [SortKey, string][] = [
   ["rating", "Melhor avaliados"],
 ];
 
-const MODES: [Density, string, string, ReactNode][] = [
-  ["rails", "Trilhos", "Faixas por contexto: jogando, backlog, mais jogados…", <StretchHorizontal size={14} aria-hidden />],
-  ["comfortable", "Grade", "Capas grandes", <LayoutGrid size={14} aria-hidden />],
-  ["compact", "Compacta", "Mais jogos por tela", <Rows3 size={14} aria-hidden />],
-  ["list", "Lista", "Linhas com status, nota e horas", <List size={14} aria-hidden />],
-  ["boxes", "Caixas", "Caixas de jogo em estante 3D", <Box size={14} aria-hidden />],
+const MODES: [Density, string, string, LucideIcon][] = [
+  ["rails", "Trilhos", "Faixas por contexto: jogando, backlog, mais jogados…", StretchHorizontal],
+  ["comfortable", "Grade", "Capas grandes", LayoutGrid],
+  ["compact", "Compacta", "Mais jogos por tela", Rows3],
+  ["list", "Lista", "Linhas com status, nota e horas", List],
+  ["boxes", "Caixas", "Caixas de jogo em estante 3D", Box],
 ];
 
 /** Sticky bar under the hero: how to show the library, which stores, how to sort, and the rest of the filters. */
@@ -66,12 +66,12 @@ export function FilterBar({ lockInstalled = false }: { lockInstalled?: boolean }
   return (
     <div className="library-bar" role="toolbar" aria-label="Exibição e filtros da biblioteca">
       <div className="mode-seg" role="group" aria-label="Modo de exibição">
-        {MODES.map(([key, label, title, icon]) => {
+        {MODES.map(([key, label, title, Icon]) => {
           const on = density === key;
           return (
             <button key={key} type="button" aria-pressed={on} title={title} onClick={() => setDensity(key)}>
               {on && <m.span layoutId="mode-thumb" className="mode-thumb" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
-              <span className="mode-label">{icon}<span>{label}</span></span>
+              <span className="mode-label"><Icon size={14} aria-hidden /><span>{label}</span></span>
             </button>
           );
         })}
@@ -96,7 +96,7 @@ export function FilterBar({ lockInstalled = false }: { lockInstalled?: boolean }
         <Select className="bar-select" label="Ordenar" value={filter.sort} onChange={(v) => setFilter({ sort: v as SortKey })} options={SORTS.map(([value, label]) => ({ value, label }))} />
       </div>
 
-      <div id="library-filters" popover="auto" className="filters-panel" aria-label="Mais filtros">
+      <div id="library-filters" popover="auto" role="dialog" className="filters-panel" aria-label="Mais filtros">
         <div className="filters-grid">
           <FacetList title="Plataforma" facets={platformFacets} selected={filter.platformId} onSelect={(platformId) => setFilter({ platformId })} colorOf={(id) => PLATFORM_BY_ID[id]?.color} />
           <FacetList title="Status" facets={statusFacets} selected={filter.status} onSelect={(status) => setFilter({ status: status as PlayStatus | null })} colorOf={(id) => STATUS_COLOR[id as PlayStatus]} />

@@ -73,7 +73,7 @@ export function StatsView() {
           {!s.mostPlayed.length && <p className="muted small">Nenhum jogo com horas registradas.</p>}
           <ol className="plain ranked">
             {s.mostPlayed.map((g) => (
-              <li key={g.id}><button className="linkish" onClick={() => select(g.id)}>{g.title}</button> <span className="muted small">{g.playtimeH} h</span></li>
+              <li key={g.id}><button type="button" className="linkish" onClick={() => select(g.id)}>{g.title}</button> <span className="muted small">{g.playtimeH} h</span></li>
             ))}
           </ol>
         </section>
@@ -87,7 +87,7 @@ export function StatsView() {
               <ul className="plain ranked">
                 {shared.map((x) => (
                   <li key={x.primary.id} className="grid gap-0.5">
-                    <button className="linkish text-left" onClick={() => select(x.primary.id)}>{x.primary.title}</button>
+                    <button type="button" className="linkish text-left" onClick={() => select(x.primary.id)}>{x.primary.title}</button>
                     <StoreChips members={x.members} />
                   </li>
                 ))}
@@ -105,7 +105,7 @@ export function StatsView() {
               {wrapped.longest?.minutes ? <p className="muted small">Maior sessão: {wrapped.longest.minutes} min em {titleOf(wrapped.longest.gameId)}.</p> : null}
               <ol className="plain ranked">
                 {wrapped.top.map((t) => (
-                  <li key={t.gameId}><button className="linkish" onClick={() => select(t.gameId)}>{titleOf(t.gameId)}</button> <span className="muted small">{hoursOf(t.minutes)} h</span></li>
+                  <li key={t.gameId}><button type="button" className="linkish" onClick={() => select(t.gameId)}>{titleOf(t.gameId)}</button> <span className="muted small">{hoursOf(t.minutes)} h</span></li>
                 ))}
               </ol>
             </>

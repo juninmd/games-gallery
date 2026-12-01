@@ -62,7 +62,7 @@ export function TopBar() {
         </button>
       </div>
 
-      <div id="profile-panel" popover="auto" className="profile-panel" aria-label="Perfil, jogando agora e tarefas">
+      <div id="profile-panel" popover="auto" role="dialog" className="profile-panel" aria-label="Perfil, jogando agora e tarefas">
         <ProfileCard stats={stats} compact={false} />
         <NowPlaying />
         <SidebarTasks compact={false} />

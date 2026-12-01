@@ -5,7 +5,7 @@ export const CRC32 = /^[0-9A-F]{8}$/;
 const MAX_ENTRIES = 500_000;
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-const unescape = (s: string) =>
+const decodeEntities = (s: string) =>
   s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, e: string) => {
     if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? "";
     const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
@@ -15,7 +15,7 @@ const unescape = (s: string) =>
 const attr = (tag: string, name: string) => new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag);
 const attrValue = (tag: string, name: string) => {
   const m = attr(tag, name);
-  return m ? unescape(m[1] ?? m[2] ?? "") : undefined;
+  return m ? decodeEntities(m[1] ?? m[2] ?? "") : undefined;
 };
 
 /**

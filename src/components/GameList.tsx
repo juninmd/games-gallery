@@ -23,27 +23,27 @@ export function GameList({ groups, busy }: { groups: GameGroup[]; busy: boolean 
         <span className="num">Horas</span>
       </div>
       {groups.map(({ primary: g, members }, i) => (
-        <button
-          key={g.id}
-          type="button"
-          role="listitem"
-          className="game-row"
-          style={{ animationDelay: `${Math.min(i, 24) * 18}ms` } as CSSProperties}
-          onPointerEnter={() => setAmbient(ambientFor(g))}
-          onClick={(e) => openGame(g.id, e.currentTarget.querySelector<HTMLElement>(".cover"))}
-          aria-label={`Abrir ${g.title}`}
-        >
-          <span className="game-row-cover"><Cover game={g.coverUrl ? g : { ...g, coverUrl: members.find((x) => x.coverUrl)?.coverUrl }} /></span>
-          <span className="game-row-title">
-            <b>{g.title}</b>
-            {members.some((x) => x.installed) && <small className="game-row-ok">instalado</small>}
-            {g.loan && <small className="game-row-loan">emprestado</small>}
-          </span>
-          <span className="game-row-sub">{PLATFORM_BY_ID[g.platformId]?.short ?? g.platformId} · {storeSummary(members, 2).names.join(", ")}</span>
-          <span className="game-row-status" style={{ "--c": STATUS_COLOR[g.status] } as CSSProperties}><i />{STATUS_LABEL[g.status]}</span>
-          <span className="num game-row-rating">{g.rating ? <><Star size={12} className="fill-current" aria-hidden />{g.rating}</> : "—"}</span>
-          <span className="num tabular-nums">{totalHours(members).toLocaleString("pt-BR")} h</span>
-        </button>
+        <div key={g.id} role="listitem" className="contents">
+          <button
+            type="button"
+            className="game-row"
+            style={{ animationDelay: `${Math.min(i, 24) * 18}ms` } as CSSProperties}
+            onPointerEnter={() => setAmbient(ambientFor(g))}
+            onClick={(e) => openGame(g.id, e.currentTarget.querySelector<HTMLElement>(".cover"))}
+            aria-label={`Abrir ${g.title}`}
+          >
+            <span className="game-row-cover"><Cover game={g.coverUrl ? g : { ...g, coverUrl: members.find((x) => x.coverUrl)?.coverUrl }} /></span>
+            <span className="game-row-title">
+              <b>{g.title}</b>
+              {members.some((x) => x.installed) && <small className="game-row-ok">instalado</small>}
+              {g.loan && <small className="game-row-loan">emprestado</small>}
+            </span>
+            <span className="game-row-sub">{PLATFORM_BY_ID[g.platformId]?.short ?? g.platformId} · {storeSummary(members, 2).names.join(", ")}</span>
+            <span className="game-row-status" style={{ "--c": STATUS_COLOR[g.status] } as CSSProperties}><i />{STATUS_LABEL[g.status]}</span>
+            <span className="num game-row-rating">{g.rating ? <><Star size={12} className="fill-current" aria-hidden />{g.rating}</> : "—"}</span>
+            <span className="num tabular-nums">{totalHours(members).toLocaleString("pt-BR")} h</span>
+          </button>
+        </div>
       ))}
     </div>
   );

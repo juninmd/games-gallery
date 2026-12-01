@@ -27,6 +27,7 @@ export function RatingsPanel({ game }: { game: Game }) {
   const steamReviews = useSecrets((s) => s.steamReviews);
   const go = useUi((s) => s.go);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refetch only when the game or the key changes; other patches hit the cache.
   useEffect(() => {
     void refresh(game);
     // Refetch only when the game or the key changes; patches to other fields hit the cache anyway.
@@ -58,7 +59,7 @@ export function RatingsPanel({ game }: { game: Game }) {
       {!hasSource && (
         <p className="note warn">
           Sem fonte de nota para este jogo (não há versão na Steam).{" "}
-          <button className="link" onClick={() => go("settings")}>Configurar chave RAWG</button> para ver Metacritic e comunidade.
+          <button type="button" className="link" onClick={() => go("settings")}>Configurar chave RAWG</button> para ver Metacritic e comunidade.
         </p>
       )}
       {hasSource && entry && scores.length === 0 && entry.errors.length === 0 && !loading && <p className="note">Nenhuma fonte retornou nota para este jogo.</p>}

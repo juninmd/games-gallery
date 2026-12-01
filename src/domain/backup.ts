@@ -55,7 +55,7 @@ export function backupFileName(now = new Date()): string {
 }
 
 /** Catalog lookups are plain objects: "constructor" or "__proto__" must not count as ids. */
-const has = (rec: object, key: string) => Object.prototype.hasOwnProperty.call(rec, key);
+const has = (rec: object, key: string) => Object.hasOwn(rec, key);
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown, max = 500): string | undefined => (typeof v === "string" && v.length <= max ? v : undefined);
 const num = (v: unknown, min: number, max: number): number | undefined =>
@@ -131,7 +131,8 @@ export function sanitizeScans(raw: unknown, profile: "backup" | "storage" = "bac
 
 /** Validates untrusted file text; never throws. */
 export function parseBackup(text: string): ParseResult {
-  if (text.length > MAX_BACKUP_BYTES) return { ok: false, error: "Arquivo grande demais para ser um backup." };
+  // Cheap char check first (each char is at least one byte), then the real UTF-8 size.
+  if (text.length > MAX_BACKUP_BYTES || new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) return { ok: false, error: "Arquivo grande demais para ser um backup." };
   let json: unknown;
   try {
     json = JSON.parse(text);

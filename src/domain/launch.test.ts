@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultEmulator, emulatorsFor } from "./emulators";
-import { planLaunch } from "./launch";
+import { planLaunch, renderArgs } from "./launch";
 import { game } from "./gameFactory";
 
 const ctx = { installed: { duckstation: true, retroarch: true } };
@@ -42,6 +42,15 @@ describe("planLaunch", () => {
     const plan = planLaunch(g, ctx);
     expect(plan).toMatchObject({ kind: "exec", exe: "retroarch.exe" });
     if (plan.kind === "exec") expect(plan.args).toContain("cores/snes9x_libretro.dll");
+  });
+
+  it("drops the core flag instead of passing an empty argument when no core is known", () => {
+    const retroarch = emulatorsFor("snes").find((e) => e.id === "retroarch")!;
+    expect(renderArgs(retroarch, "pc98", "x.hdi")).toEqual(["--fullscreen", "x.hdi"]);
+  });
+
+  it("fills every occurrence of a placeholder", () => {
+    expect(renderArgs({ ...defaultEmulator("snes")!, args: ["--in={rom};{rom}"] }, "snes", "a.sfc")).toEqual(["--in=a.sfc;a.sfc"]);
   });
 
   it("keeps `$` sequences in the ROM path literal", () => {

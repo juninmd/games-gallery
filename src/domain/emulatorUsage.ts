@@ -15,7 +15,8 @@ export function emulatorUsage(games: Game[]): Record<string, EmulatorUsage> {
     if (g.platformId === "pc") continue;
     const id = resolveEmulator(g)?.id;
     if (!id) continue;
-    const u = (out[id] ??= { games: [], ready: 0 });
+    out[id] ??= { games: [], ready: 0 };
+    const u = out[id];
     u.games.push(g);
     if (g.owned && g.installed && g.romPath?.trim()) u.ready++;
   }

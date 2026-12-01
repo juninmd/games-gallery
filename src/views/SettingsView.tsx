@@ -77,7 +77,7 @@ export function SettingsView() {
           <Button variant="secondary" onClick={() => void refreshEmulators()}><RefreshCw size={14} aria-hidden /> Reconferir emuladores</Button>
         </div>
       </section>
-      <p className="muted small">Chaves da Steam, RAWG e testes de conexão ficam em <button className="link" onClick={() => go("connections")}>Conexões</button>.</p>
+      <p className="muted small">Chaves da Steam, RAWG e testes de conexão ficam em <button type="button" className="link" onClick={() => go("connections")}>Conexões</button>.</p>
       <RomCheckSettings />
       <SteamShortcutsSettings />
       <PegasusExport />

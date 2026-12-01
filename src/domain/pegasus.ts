@@ -3,6 +3,7 @@ import { PLATFORM_BY_ID } from "./platforms";
 import type { Game } from "./types";
 
 // eslint-disable-next-line no-control-regex -- strip control chars on purpose
+// biome-ignore lint/suspicious/noControlCharactersInRegex: the regex exists to strip control characters.
 const CONTROL = /[\u0000-\u001f\u007f]/;
 /** One-line value: Pegasus treats an indented next line as a continuation and `key:` lines as new fields. */
 const line = (s: string) => s.replace(new RegExp(CONTROL.source, "g"), " ").replace(/\s+/g, " ").trim();

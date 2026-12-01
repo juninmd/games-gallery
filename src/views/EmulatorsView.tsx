@@ -31,7 +31,7 @@ function Usage({ usage }: { usage?: EmulatorUsage }) {
       {open && (
         <ul>
           {usage.games.map((g) => (
-            <li key={g.id}><button onClick={() => select(g.id)}>{g.title}{g.romPath ? "" : " (sem ROM)"}</button></li>
+            <li key={g.id}><button type="button" onClick={() => select(g.id)}>{g.title}{g.romPath ? "" : " (sem ROM)"}</button></li>
           ))}
         </ul>
       )}

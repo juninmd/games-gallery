@@ -22,7 +22,7 @@ describe("readRomSerials", () => {
     const known = { ...game("gc", "roms", "Pikmin", 2001, "Estratégia"), romPath: "/roms/gc/Pikmin.iso", romSerial: "GPIE01" };
     const ps2 = { ...game("ps2", "roms", "Okami", 2006, "Ação"), romPath: "/roms/ps2/Okami.iso" };
     const zipped = { ...game("gc", "roms", "Zip", 2001, "Ação"), romPath: "/roms/gc/Zip.zip" };
-    [gc, broken, junk, known, ps2, zipped].forEach((g) => useLibrary.getState().addGame(g));
+    [gc, broken, junk, known, ps2, zipped].forEach((g) => { useLibrary.getState().addGame(g); });
 
     const read = vi.fn(async (path: string) => {
       if (path.includes("Galaxy")) throw new Error("not found");

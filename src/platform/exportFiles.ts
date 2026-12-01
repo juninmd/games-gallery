@@ -6,6 +6,7 @@ export interface OutFile {
   text: string;
 }
 
+// biome-ignore lint/suspicious/noControlCharactersInRegex: the regex exists to strip control characters.
 const SAFE_NAME = /^[^/\\:*?"<>|\u0000-\u001f]+$/;
 
 /** "a.lpl" -> "a (gallery).lpl": never overwrite a file the user may have tuned (RetroArch keeps cores and CRCs in it). */

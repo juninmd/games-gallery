@@ -5,6 +5,7 @@ import { RotateCw } from "lucide-react";
 export function SkeletonGrid({ count = 12, label = "Carregando…" }: { count?: number; label?: string }) {
   return (
     <div className="game-grid" data-density="comfortable" role="status" aria-label={label}>
+      {/* biome-ignore lint/suspicious/noArrayIndexKey: identical placeholders with no identity. */}
       {Array.from({ length: count }, (_, i) => <Skeleton key={i} media rows={2} />)}
     </div>
   );

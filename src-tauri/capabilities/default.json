@@ -29,6 +29,7 @@
         { "url": "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions*" },
         { "url": "https://blog.playstation.com/feed/*" },
         { "url": "https://catalog.gog.com/v1/catalog*" },
+        { "url": "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/*" },
         { "url": "https://api.github.com/repos/juninmd/games-gallery/releases/latest" },
         { "url": "https://api.amazon.com/auth/register" },
         { "url": "https://api.amazon.com/auth/deregister" },

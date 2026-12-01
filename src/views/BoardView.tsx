@@ -27,11 +27,11 @@ function BoardCard({ game, members, onMove }: {
       onDragStart={(e) => { e.dataTransfer.setData("text/plain", game.id); e.dataTransfer.effectAllowed = "move"; setDragging(true); }}
       onDragEnd={() => setDragging(false)}
     >
-      <button className="bcard-cover-open" aria-label={`Abrir detalhes de ${game.title}`} onClick={() => select(game.id)}>
+      <button type="button" className="bcard-cover-open" aria-label={`Abrir detalhes de ${game.title}`} onClick={() => select(game.id)}>
         <div className="bcover"><Cover game={game} /></div>
       </button>
       <div className="bcard-main">
-        <button className="bcard-title" onClick={() => select(game.id)}>{game.title}</button>
+        <button type="button" className="bcard-title" onClick={() => select(game.id)}>{game.title}</button>
         <div className="tags"><PlatformTag id={game.platformId} />{members.some((m) => m.installed) && <Badge tone="success">instalado</Badge>}</div>
         {members.length > 1 && <StoreChips members={members} />}
         <Select
@@ -66,6 +66,7 @@ export function BoardView() {
     return result;
   }, [games, query]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus moves after the board re-renders with the moved game.
   useLayoutEffect(() => {
     const id = focusAfterMove.current;
     if (!id) return;
@@ -101,7 +102,7 @@ export function BoardView() {
       <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
       {query.trim() && totalMatches === 0 && (
         <p className="empty board-no-results" role="status">
-          Nenhum jogo encontrado para “{query.trim()}”. <button className="link" onClick={() => setQuery("")}>Limpar busca</button>
+          Nenhum jogo encontrado para “{query.trim()}”. <button type="button" className="link" onClick={() => setQuery("")}>Limpar busca</button>
         </p>
       )}
       <div className="board">

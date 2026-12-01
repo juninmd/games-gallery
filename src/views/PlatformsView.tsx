@@ -32,7 +32,7 @@ export function PlatformsView() {
               const ready = emus.some((e) => emulators[e.id]);
               const sheet = CONSOLE_SHEETS[p.id];
               return (
-                <button key={p.id} className="pcard" style={{ "--c": p.color } as React.CSSProperties} onClick={() => (sheet ? setOpen(p.id) : go("library", { platformId: p.id }))}>
+                <button type="button" key={p.id} className="pcard" style={{ "--c": p.color } as React.CSSProperties} onClick={() => (sheet ? setOpen(p.id) : go("library", { platformId: p.id }))}>
                   {sheet && <img className="pcard-photo" src={sheet.photo} alt="" loading="lazy" decoding="async" />}
                   <div className="pcard-top"><strong>{p.name}</strong><span>{p.year}</span></div>
                   <div className="pcard-count"><b>{mine.length}</b> jogos · {mine.filter((g) => g.installed).length} instalados</div>

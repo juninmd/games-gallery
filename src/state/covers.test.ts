@@ -22,7 +22,7 @@ describe("filling missing covers", () => {
     const a = { ...game("pc", "gog", "Alpha", 2020, "RPG"), coverUrl: undefined };
     const b = { ...game("pc", "gog", "Beta", 2020, "RPG"), coverUrl: undefined };
     const c = { ...game("pc", "gog", "Gamma", 2020, "RPG"), coverUrl: "https://cdn.cloudflare.steamstatic.com/x.jpg" };
-    [a, b, c].forEach((g) => lib.addGame(g));
+    [a, b, c].forEach((g) => { lib.addGame(g); });
     useSecrets.setState({ sgdbKey: "0123456789abcdef0123456789abcdef" });
     const get = vi.fn(async (url: string) => {
       if (url.includes("Beta")) throw new Error("HTTP 500");

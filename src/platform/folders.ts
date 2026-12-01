@@ -85,7 +85,7 @@ async function pickInTauri(kind: FolderKind): Promise<FolderListing | null> {
   let unreadable = 0;
 
   const walk = async (abs: string, rel: string, depth: number): Promise<void> => {
-    let entries;
+    let entries: Awaited<ReturnType<typeof readDir>>;
     try {
       entries = await readDir(abs);
     } catch {

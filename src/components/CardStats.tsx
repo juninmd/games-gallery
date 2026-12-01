@@ -14,6 +14,7 @@ export function CardStats({ hours, row }: { hours: number; row?: number[] }) {
       <svg className="card-bars" viewBox={`0 0 ${CHART_DAYS * 4} ${H}`} preserveAspectRatio="none" aria-hidden>
         {Array.from({ length: CHART_DAYS }, (_, i) => {
           const h = row?.[i] ? Math.max(2, (row[i]! / max) * H) : 1;
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length bar chart; the index is the day slot.
           return <rect key={i} x={i * 4} y={H - h} width={3} height={h} rx={1} data-on={row?.[i] ? "" : undefined} />;
         })}
       </svg>

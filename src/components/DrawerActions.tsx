@@ -43,14 +43,14 @@ export function DrawerActions({ game, launch }: { game: Game; launch: LaunchStat
     <footer className="sticky bottom-0 z-10 mt-auto grid gap-3 border-t border-white/10 bg-ink-900/85 px-6 py-4 backdrop-blur-xl sm:px-10">
       <div className="flex items-center gap-2.5">
         {!game.owned ? (
-          <button className={primary} onClick={() => patchGame(game.id, { owned: true, status: "backlog" })}>Marcar como comprado</button>
+          <button type="button" className={primary} onClick={() => patchGame(game.id, { owned: true, status: "backlog" })}>Marcar como comprado</button>
         ) : game.installed ? (
-          <button className={primary} onClick={play} disabled={plan.kind === "blocked"}>
+          <button type="button" className={primary} onClick={play} disabled={plan.kind === "blocked"}>
             <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/4 animate-sheen bg-white/25 blur-md" />
             <Play size={18} aria-hidden className="relative fill-current" /> <span className="relative">Jogar</span>
           </button>
         ) : (
-          <button
+          <button type="button"
             className={primary}
             onClick={() => {
               if (!isPc) {

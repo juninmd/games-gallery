@@ -48,7 +48,9 @@ export function HeroCarousel({ slides, groups }: { slides: GameGroup[]; groups: 
 
   // The dot's CSS bar only pauses, so a pause must resume the timer with what is left, not a fresh ROTATE_MS.
   const left = useRef(ROTATE_MS);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new slide restarts the full rotation time.
   useEffect(() => { left.current = ROTATE_MS; }, [index]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `index` restarts the timer; `left` is a ref read at start.
   useEffect(() => {
     if (!rotates || paused || stopped) return;
     const start = performance.now();
@@ -106,6 +108,7 @@ export function HeroCarousel({ slides, groups }: { slides: GameGroup[]; groups: 
           </span>
           <h2 className="hero-title">
             {game.title.split(" ").map((word, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: words of a static title; repeated words need the index.
               <span key={`${word}-${i}`} style={{ animationDelay: `${i * 70}ms` }}>{word} </span>
             ))}
           </h2>
