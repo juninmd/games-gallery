@@ -1,5 +1,9 @@
 # Third-party notices
 
+## libretro-database
+
+Year and genre of hashed ROMs are filled at runtime from [libretro-database](https://github.com/libretro/libretro-database) `metadat/` files (`src/domain/libretroMeta.ts`), matched by CRC32. The data is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); it is downloaded on request and not shipped with the app. Genre names are translated to Portuguese.
+
 ## iBox
 
 Console sheets (`src/domain/consoleCatalog.ts`, translated) and console photos (`public/platforms/`, see its `CREDITS.md` for each photo's own licence) come from [iBox](https://github.com/atzski/ibox), as do the ROM header reader (`src-tauri/src/rom_serial.rs`), the GameTDB scan URL rules (`src/domain/gametdb.ts`) and extra dump formats (`src/domain/scan/platformMap.ts`).
