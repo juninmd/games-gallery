@@ -24,9 +24,17 @@ export function resolveEmulator(game: Game): Emulator | undefined {
 
 export function renderArgs(emulator: Emulator, platformId: string, rom: string): string[] {
   const core = emulator.cores?.[platformId];
-  const coreArg = core ? `cores/${core}.dll` : "";
-  // Function replacers: a string replacement would expand `$&`, `$$` etc. found in the path.
-  return emulator.args.map((a) => a.replace("{rom}", () => rom).replace("{core}", () => coreArg));
+  const out: string[] = [];
+  for (const a of emulator.args) {
+    if (a === "{core}" && !core) {
+      // No core: drop the placeholder and the flag before it, never pass an empty argument.
+      if (out.at(-1)?.startsWith("-")) out.pop();
+      continue;
+    }
+    // Function replacers: a string replacement would expand `$&`, `$$` etc. found in the path.
+    out.push(a.replaceAll("{rom}", () => rom).replaceAll("{core}", () => `cores/${core}.dll`));
+  }
+  return out;
 }
 
 const quote = (s: string) => (/\s/.test(s) ? `"${s}"` : s);

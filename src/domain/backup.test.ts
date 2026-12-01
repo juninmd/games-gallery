@@ -58,6 +58,10 @@ describe("parseBackup rejects untrusted input", () => {
   it("rejects oversized files before parsing", () => {
     expect(parseBackup(" ".repeat(MAX_BACKUP_BYTES + 1)).ok).toBe(false);
   });
+  it("measures the size limit in bytes, not UTF-16 characters", () => {
+    // 3 bytes per char in UTF-8: under the cap in characters, over it in bytes.
+    expect(parseBackup("ã€".repeat(MAX_BACKUP_BYTES / 2))).toEqual({ ok: false, error: expect.stringMatching(/grande demais/) });
+  });
 });
 
 describe("parseBackup sanitizes games", () => {

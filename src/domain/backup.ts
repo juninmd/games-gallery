@@ -131,7 +131,8 @@ export function sanitizeScans(raw: unknown, profile: "backup" | "storage" = "bac
 
 /** Validates untrusted file text; never throws. */
 export function parseBackup(text: string): ParseResult {
-  if (text.length > MAX_BACKUP_BYTES) return { ok: false, error: "Arquivo grande demais para ser um backup." };
+  // Cheap char check first (each char is at least one byte), then the real UTF-8 size.
+  if (text.length > MAX_BACKUP_BYTES || new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) return { ok: false, error: "Arquivo grande demais para ser um backup." };
   let json: unknown;
   try {
     json = JSON.parse(text);

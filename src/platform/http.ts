@@ -15,12 +15,15 @@ export const DEV_PROXY: Record<string, string> = {
 const REQUEST_DEADLINE_MS = 30_000;
 const JSON_MAX_BYTES = 4 * 1024 * 1024;
 
+const HOST_BLOCKED = "Host não permitido";
+
 /** Browser dev can't call these hosts (no CORS), so it goes through the vite dev proxy. */
 export function resolveRequestUrl(url: string, tauri: boolean): string {
-  const u = new URL(url);
+  let u: URL;
+  try { u = new URL(url); } catch { throw new Error(HOST_BLOCKED); }
   const base = `${u.protocol}//${u.host}`;
   const proxy = DEV_PROXY[base];
-  if (u.protocol !== "https:" || !proxy) throw new Error("Host não permitido");
+  if (u.protocol !== "https:" || !proxy) throw new Error(HOST_BLOCKED);
   return tauri ? url : `${proxy}${u.pathname}${u.search}`;
 }
 
@@ -39,6 +42,8 @@ async function bounded<T>(work: (signal: AbortSignal) => Promise<T>): Promise<T>
     return result;
   } catch (e) {
     if (timedOut) { reportRequest(false); throw timeoutError(); }
+    // Refused before any request left: says nothing about the network, and the cause must stay visible.
+    if (e instanceof Error && e.message === HOST_BLOCKED) throw e;
     // A status code or an oversized body means a server answered: the network is up.
     const answered = e instanceof Error && (/^HTTP \d+$/.test(e.message) || e.message === "Resposta excede o limite permitido");
     reportRequest(answered);

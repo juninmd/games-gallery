@@ -111,6 +111,13 @@ describe("bounded HTTP requests", () => {
     expect(cancelled).toBe(true);
   });
 
+  it("surfaces a blocked host instead of masking it as a network failure", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    await expect(httpGetJson("https://evil.example/x")).rejects.toThrow("Host não permitido");
+    await expect(httpGetJson("not a url")).rejects.toThrow("Host não permitido");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("rejects JSON responses over the byte limit", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ value: "x".repeat(4 * 1024 * 1024) }))));
     await expect(httpGetJson("https://api.rawg.io/api/games")).rejects.toThrow("limite");
