@@ -51,7 +51,7 @@ function ProviderCard({ provider }: { provider: Provider }) {
       {state?.note && !connected && <p className="muted small">{state.note}</p>}
       {busy && <ProgressBar size="sm" value={busy.progress / 100} label={busy.label} />}
       <div className="vcard-foot">
-        <button className="link" onClick={() => go("library", { providerIds: [provider.id] })}>{count} jogos</button>
+        <button type="button" className="link" onClick={() => go("library", { providerIds: [provider.id] })}>{count} jogos</button>
         <div className="actions">
           {detectable ? (
             <Button variant="secondary" disabled={!!busy} onClick={() => void detect(provider.id)}>

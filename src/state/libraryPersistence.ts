@@ -29,7 +29,7 @@ export const initialLibrary = () => ({
 });
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const has = (rec: object, key: string) => Object.prototype.hasOwnProperty.call(rec, key);
+const has = (rec: object, key: string) => Object.hasOwn(rec, key);
 
 /** Invalid roots and nonempty all-invalid arrays fall back; an explicit [] remains an intentional empty library. */
 function persistedGames(raw: unknown): Game[] | undefined {

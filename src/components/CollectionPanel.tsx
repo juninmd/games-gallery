@@ -26,7 +26,7 @@ function TagEditor({ game }: { game: Game }) {
 
   return (
     <div className="grid gap-2.5">
-      <div className="flex flex-wrap items-center gap-2" aria-label="Tags do jogo">
+      <div role="group" className="flex flex-wrap items-center gap-2" aria-label="Tags do jogo">
         {tags.map((t) => (
           <span key={t} className={`${chip} ${on}`}>
             <Tag size={12} aria-hidden />{t}
@@ -44,7 +44,7 @@ function TagEditor({ game }: { game: Game }) {
         </form>
       </div>
       {suggestions.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" aria-label="Tags usadas em outros jogos">
+        <div role="group" className="flex flex-wrap gap-1.5" aria-label="Tags usadas em outros jogos">
           {suggestions.map((t) => (
             <button key={t} type="button" className={`${chip} ${off} !py-1 text-[11.5px]`} onClick={() => add(t)}>+ {t}</button>
           ))}

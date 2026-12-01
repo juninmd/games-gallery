@@ -303,6 +303,6 @@ export const useLibrary = create<LibraryState>()(
 
 /** Runs once the saved library is loaded (immediately in the browser, after the disk read in the app). */
 export function whenHydrated(run: () => void): void {
-  if (useLibrary.persist.hasHydrated()) return run();
+  if (useLibrary.persist.hasHydrated()) { run(); return; }
   const off = useLibrary.persist.onFinishHydration(() => { off(); run(); });
 }

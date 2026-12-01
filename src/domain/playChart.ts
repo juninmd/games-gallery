@@ -20,7 +20,10 @@ export function minutesByGame(list: PlaySession[], now = Date.now(), days = CHAR
     const slot = days - 1 - (today - localDay(start));
     if (slot < 0 || slot >= days) continue;
     let row = out.get(s.gameId);
-    if (!row) out.set(s.gameId, (row = Array.from({ length: days }, () => 0)));
+    if (!row) {
+      row = Array.from({ length: days }, () => 0);
+      out.set(s.gameId, row);
+    }
     row[slot]! += s.minutes;
   }
   return out;

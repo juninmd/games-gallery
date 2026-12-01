@@ -24,7 +24,7 @@ describe("identifying ROMs against the user's DAT", () => {
       { ...game("snes", "roms", "zipped", 1995, "RPG"), romPath: "D:/ROMs/snes/zipped.zip" },
       { ...game("snes", "roms", "broken", 1995, "RPG"), romPath: "D:/ROMs/snes/broken.sfc" },
     ];
-    roms.forEach((g) => useLibrary.getState().addGame(g));
+    roms.forEach((g) => { useLibrary.getState().addGame(g); });
     expect(dat.useDat.getState().load(DAT, "snes.dat")).toBe(1);
     const hash = vi.fn(async (path: string) => {
       if (path.includes("broken")) throw new Error("ROM não encontrada");

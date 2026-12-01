@@ -12,11 +12,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "lint": "biome lint",
     "test": "vitest run --reporter=dot",
     "smoke:live": "vitest run --config vitest.smoke.config.ts --reporter=dot",
     "shots": "pnpm build && node scripts/shots/shoot.mjs",
     "smoke:native": "cargo run --quiet --manifest-path src-tauri/Cargo.toml --example detect",
-    "smoke": "pnpm typecheck && pnpm test && pnpm smoke:live && pnpm smoke:native",
+    "smoke": "pnpm typecheck && pnpm lint && pnpm test && pnpm smoke:live && pnpm smoke:native",
     "tauri": "tauri"
   },
   "pnpm": {
@@ -42,6 +43,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2.12.4",
     "@types/node": "^26.6.6",

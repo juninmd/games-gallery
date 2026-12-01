@@ -52,7 +52,7 @@ function StatusPicker({ game }: { game: Game }) {
         const on = game.status === s;
         const c = STATUS_COLOR[s];
         return (
-          <button
+          <button type="button"
             key={s}
             role="radio"
             aria-checked={on}
@@ -143,6 +143,7 @@ function GameDetails({ game }: { game: Game }) {
   const rawgKey = useSecrets((s) => s.rawgKey);
 
   // The hero shows the public average, so fetch it up front rather than when the Notas tab opens.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refetch only when the game or the key changes; other patches hit the cache.
   useEffect(() => { void refresh(game); }, [game.id, rawgKey]);
 
   return (

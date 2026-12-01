@@ -16,6 +16,7 @@ export interface LaunchContext {
 
 const SAFE_STORE_ID = /^[\w.-]+$/;
 // eslint-disable-next-line no-control-regex -- reject control chars in paths on purpose
+// biome-ignore lint/suspicious/noControlCharactersInRegex: the regex exists to reject control characters.
 const CONTROL_CHARS = /[\u0000-\u001f]/;
 
 export function resolveEmulator(game: Game): Emulator | undefined {

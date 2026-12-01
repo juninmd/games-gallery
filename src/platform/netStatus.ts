@@ -7,7 +7,7 @@ const listeners = new Set<() => void>();
 export function reportRequest(ok: boolean) {
   const was = isOffline(failures);
   failures = nextFailures(failures, ok);
-  if (was !== isOffline(failures)) listeners.forEach((l) => l());
+  if (was !== isOffline(failures)) listeners.forEach((l) => { l(); });
 }
 
 export const subscribeNetStatus = (onChange: () => void) => {

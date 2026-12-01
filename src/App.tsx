@@ -59,6 +59,7 @@ function CurrentView() {
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   const [attempt, setAttempt] = useState(0);
   const loader = loaders[view];
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` re-creates the lazy view on retry.
   const LazyView = useMemo(() => loader ? lazy(loader) : null, [loader, attempt]);
 
   const browser = view === "library" ? "all" : view === "installed" ? "installed" : null;

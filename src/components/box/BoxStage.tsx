@@ -40,6 +40,7 @@ function StageBody({ group, onDetails }: { group: GameGroup; onDetails: (id: str
     el.style.setProperty("--bx-rx", `${rx}deg`);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intro spin runs once on mount.
   useEffect(() => {
     turn(angle.current.ry, 0, false);
     const id = requestAnimationFrame(() => requestAnimationFrame(() => turn(FRONT, 0, true)));
@@ -91,7 +92,7 @@ function StageBody({ group, onDetails }: { group: GameGroup; onDetails: (id: str
   ];
 
   return (
-    <div className="bx-bench" onKeyDown={onKey}>
+    <div className="bx-bench" role="group" aria-label="Caixa do jogo: setas giram" onKeyDown={onKey}>
       <div className="bx-scene" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
         <GameBox
           ref={boxRef}

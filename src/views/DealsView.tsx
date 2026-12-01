@@ -32,6 +32,7 @@ function WishlistSection() {
   const owned = useLibrary((s) => s.games);
   const ownedIds = useMemo(() => new Set(owned.filter((g) => g.providerId === "steam").map((g) => g.storeId)), [owned]);
   const ready = isValidSteamId(steamId);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new Steam ID must refetch the wishlist.
   useEffect(() => { if (ready) void refreshWishlist(); }, [ready, steamId, refreshWishlist]);
   const onSale = wishlist?.items.filter((w) => (w.price?.discountPercent ?? 0) > 0).length ?? 0;
 
@@ -44,7 +45,7 @@ function WishlistSection() {
         </Button>
       </div>
       {!ready && (
-        <p className="empty">Informe o SteamID64 em <button className="link" onClick={() => go("connections")}>Conexões</button> para ver a wishlist.</p>
+        <p className="empty">Informe o SteamID64 em <button type="button" className="link" onClick={() => go("connections")}>Conexões</button> para ver a wishlist.</p>
       )}
       {ready && <p className="muted small">Atualizado em {stamp(wishlist?.fetchedAt)}. Os detalhes de jogos do perfil precisam estar públicos.</p>}
       {errors.wishlist && <LoadError title="Não foi possível ler a wishlist." reason={errors.wishlist} onRetry={() => void refreshWishlist(true)} />}
@@ -149,6 +150,7 @@ export function DealsView() {
   const forYou = useMemo(() => opportunities(live, insights), [live, insights]);
   const targets = usePriceAlerts((s) => s.targets);
   // Keep the hits (and the sidebar badge) in step with whatever was just fetched or edited.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: recompute whenever any of the inputs of the hits change.
   useEffect(() => { recomputeHits(); }, [deals, wishlist, targets]);
   return (
     <>

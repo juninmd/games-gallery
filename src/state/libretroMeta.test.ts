@@ -21,7 +21,7 @@ describe("filling ROM metadata from libretro-database", () => {
     const empty = { ...game("snes", "roms", "chrono", 0, ""), genres: [], romCrc32: "2D206BF7" };
     const known = { ...game("snes", "roms", "known", 1999, "Luta"), romCrc32: "2D206BF7" };
     const unhashed = { ...game("n64", "roms", "mario", 0, ""), genres: [] };
-    [empty, known, unhashed].forEach((g) => useLibrary.getState().addGame(g));
+    [empty, known, unhashed].forEach((g) => { useLibrary.getState().addGame(g); });
     const fetchText = vi.fn(async (url: string) => {
       if (url.includes("/releaseyear/")) throw new Error("HTTP 404");
       return dat("genre", "Role-playing (RPG)");

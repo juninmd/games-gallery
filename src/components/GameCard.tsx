@@ -59,7 +59,7 @@ export const GameCard = memo(function GameCard({ game, members = [game], index =
 
   return (
     <div className="game-card relative" style={{ "--accent": `hsl(${titleHue(game.title)} 80% 62%)` } as CSSProperties} onPointerEnter={() => setAmbient(ambientFor(game))}>
-    <button
+    <button type="button"
       className="group relative grid w-full animate-card-in gap-3 text-left focus-visible:outline-none"
       style={{ animationDelay: `${Math.min(index, 18) * 28}ms` } as CSSProperties}
       onClick={() => openGame(game.id, tilt.current?.querySelector<HTMLElement>(".cover"))}
