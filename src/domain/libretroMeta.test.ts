@@ -64,3 +64,10 @@ describe("metaUrl", () => {
     );
   });
 });
+
+describe("genre translation", () => {
+  it("does not resolve inherited object members from remote text", () => {
+    const meta = { genre: new Map([["B19ED489", "constructor"]]) };
+    expect(metaPatch({ ...game("snes", "roms", "x", 1990, ""), genres: [], romCrc32: "B19ED489" }, meta)).toEqual({ genres: ["constructor"] });
+  });
+});

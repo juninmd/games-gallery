@@ -8,13 +8,13 @@ export type MetaField = (typeof META_FIELDS)[number];
 export type MetaIndex = Map<string, string>;
 
 const MAX_ENTRIES = 200_000;
-const GENRE_PT: Record<string, string> = {
+const GENRE_PT = new Map<string, string>(Object.entries({
   "Action": "Ação", "Adventure": "Aventura", "Sports": "Esportes", "Role-playing (RPG)": "RPG",
   "Platform": "Plataforma", "Strategy": "Estratégia", "Racing": "Corrida", "Puzzle": "Quebra-cabeça",
   "Board": "Tabuleiro", "Shooter": "Tiro", "Fighting": "Luta", "Beat'em Up": "Beat 'em up",
   "Simulation": "Simulação", "Shoot'em Up": "Shoot 'em up", "Educational": "Educativo",
   "Card": "Cartas", "Music / Dancing": "Música",
-};
+}));
 
 /** Clean-room URL of one metadat file; the system name comes from our own table, never from input. */
 export const metaUrl = (field: MetaField, system: string) =>
@@ -47,6 +47,6 @@ export function metaPatch(game: Game, meta: Partial<Record<MetaField, MetaIndex>
   const year = Number(meta.releaseyear?.get(crc));
   if (!game.year && Number.isInteger(year) && year >= 1970 && year <= 2100) patch.year = year;
   const genre = meta.genre?.get(crc);
-  if (!game.genres.length && genre) patch.genres = [GENRE_PT[genre] ?? genre];
+  if (!game.genres.length && genre) patch.genres = [GENRE_PT.get(genre) ?? genre];
   return Object.keys(patch).length ? patch : null;
 }

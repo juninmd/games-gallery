@@ -55,7 +55,7 @@ export function RomCheckSettings() {
       <h3 aria-level={2}>Identificar ROMs (CRC32 + DAT)</h3>
       <p className="muted small">
         O app calcula o CRC32 de cada ROM no seu computador e confere com um DAT que você fornece (formato Logiqx, como os da
-        No-Intro e da Redump). Nada é baixado ou enviado. ROMs compactadas (.zip/.7z) ficam de fora, porque o DAT lista o arquivo
+        No-Intro e da Redump). O CRC é calculado no seu computador e nunca é enviado. ROMs compactadas (.zip/.7z) ficam de fora, porque o DAT lista o arquivo
         descompactado. O CRC também vai para a playlist do RetroArch.
       </p>
       <p className="muted small">

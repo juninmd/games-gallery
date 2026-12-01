@@ -56,8 +56,9 @@ pub(crate) fn detect(src: &mut (impl Read + Seek), ext: &str) -> Option<String> 
 /// GameTDB ID of a GameCube, Wii or 3DS dump, or null when the header has none.
 #[tauri::command]
 pub async fn rom_serial(path: String) -> Result<Option<String>, String> {
+    // The format comes from the name the user gave (a .ciso may point at a renamed file).
+    let ext = std::path::Path::new(path.trim()).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     let path = crate::rom_hash::validate(&path)?;
-    let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
         let mut file = File::open(&path).map_err(|e| format!("Não foi possível ler a ROM: {e}"))?;
         Ok(detect(&mut file, &ext))
