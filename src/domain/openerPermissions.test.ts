@@ -22,6 +22,10 @@ describe("opener capability boundary", () => {
     }
   });
 
+  it("gives every emulator an official site, so the catalog never shows a card without one", () => {
+    expect(EMULATORS.filter((e) => !e.homepage).map((e) => e.id)).toEqual([]);
+  });
+
   it("does not authorize arbitrary GitHub repositories through a wildcard", () => {
     expect(urls.filter((url) => url.startsWith("https://github.com/"))).not.toHaveLength(0);
     expect(urls.filter((url) => url.startsWith("https://github.com/"))).not.toContain("https://github.com/*");
