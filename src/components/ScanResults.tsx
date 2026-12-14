@@ -98,6 +98,7 @@ export function ScanResults({ title, items, notes, onImport, onCancel }: Props) 
             <Checkbox className="scan-title" label={i.title} checked={!off.has(i.key)} onChange={() => toggle(i.key)} />
             <PlatformTag id={i.platformId} />
             <Badge tone={KIND_TONE[i.kind]}>{KIND_LABEL[i.kind]}</Badge>
+            {(i.variants ?? 1) > 1 && <Badge tone="violet">{i.variants} versões</Badge>}
             {i.warning && <Badge tone="warning" className="scan-warning" title={i.warning} aria-label={i.warning}>Verificação</Badge>}
             <span className="muted small scan-emu">{i.emulatorId ? EMULATOR_BY_ID[i.emulatorId]?.name.split(" (")[0] : ""}</span>
           </div>

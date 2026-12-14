@@ -4,7 +4,7 @@ import { isTauri } from "./runtime";
 /** Shared by the store-account importers: native HTTP only, every request (body read included) has a deadline. */
 export const DEADLINE_MS = 20_000;
 export const REVOKE_DEADLINE_MS = 5_000;
-const MAX_CHARS = 4_000_000;
+const MAX_BYTES = 4_000_000;
 
 export interface Pending {
   res: Response;
@@ -20,5 +20,5 @@ export async function request(url: string, init: RequestInit, ms = DEADLINE_MS):
 
 export async function readJson({ res, signal }: Pending): Promise<unknown> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return JSON.parse(await readCapped(res, MAX_CHARS, signal)) as unknown;
+  return JSON.parse(await readCapped(res, MAX_BYTES, signal)) as unknown;
 }

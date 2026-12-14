@@ -102,6 +102,7 @@ export const GameCard = memo(function GameCard({ game, members = [game], index =
         ) : (
           <span className="text-[11.5px] text-fog">
             {PLATFORM_BY_ID[game.platformId]?.short} · {PROVIDER_BY_ID[game.providerId]?.name}
+            {(game.romVariants?.length ?? 0) > 1 && ` · ${game.romVariants!.length} versões`}
           </span>
         )}
         <EmulatorChip game={game} />

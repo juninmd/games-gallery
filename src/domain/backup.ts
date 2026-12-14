@@ -1,4 +1,5 @@
 import { canLend, MAX_LOAN_NAME, normalizeTags } from "./collection";
+import { sanitizeLaunchArgs } from "./launchArgs";
 import { EMULATOR_BY_ID } from "./emulators";
 import { PLATFORM_BY_ID } from "./platforms";
 import { sanitizeTargets, type PriceTargets } from "./priceAlerts";
@@ -6,6 +7,8 @@ import { PROVIDER_BY_ID } from "./providers";
 import { sanitizeSessions, type PlaySession } from "./sessions";
 import { CRC32 } from "./dat";
 import { ROM_SERIAL } from "./gametdb";
+import { sanitizeSavedViews, type SavedView } from "./savedViews";
+import { sanitizeVariants } from "./scan/variants";
 import { STATUS_ORDER } from "./status";
 import type { Game } from "./types";
 
@@ -13,7 +16,7 @@ export const BACKUP_APP = "games-gallery";
 export const BACKUP_VERSION = 1;
 export const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
 const MAX_GAMES = 20_000;
-const MAX_SCANS = 50;
+export const MAX_SCANS = 50;
 
 export interface BackupScan {
   id: string;
@@ -35,6 +38,8 @@ export interface BackupData {
   priceTargets?: PriceTargets;
   /** Play sessions; absent = keep the current ones on restore. */
   sessions?: PlaySession[];
+  /** Saved library filters; absent = keep the current ones on restore. */
+  savedViews?: SavedView[];
   /** Missing or invalid fields preserve the current setting; an empty string explicitly clears it. */
   settings: Partial<{ romsDir: string; emulatorsDir: string }>;
 }
@@ -105,7 +110,9 @@ export function sanitizeGame(raw: unknown, profile: "backup" | "storage" = "back
     romCrc32: typeof raw["romCrc32"] === "string" && CRC32.test(raw["romCrc32"]) ? raw["romCrc32"] : undefined,
     datName: text(raw["datName"], 300),
     romSerial: typeof raw["romSerial"] === "string" && ROM_SERIAL.test(raw["romSerial"]) ? raw["romSerial"] : undefined,
+    romVariants: sanitizeVariants(raw["romVariants"]),
     emulatorId: emulatorId && has(EMULATOR_BY_ID, emulatorId) ? emulatorId : undefined,
+    launchArgs: sanitizeLaunchArgs(raw["launchArgs"]),
     notes: text(raw["notes"], 5000),
     separate: raw["separate"] === true ? true : undefined,
     tags: tags.length ? tags : undefined,
@@ -179,5 +186,10 @@ export function parseBackup(text: string): ParseResult {
   if (emulatorsDir !== undefined) settings.emulatorsDir = emulatorsDir;
   const priceTargets = isObj(json["priceTargets"]) ? sanitizeTargets(json["priceTargets"]) : undefined;
   const sessions = Array.isArray(json["sessions"]) ? sanitizeSessions(json["sessions"]) : undefined;
-  return { ok: true, data: { games, scans: sanitizeScans(json["scans"]), providers, emulators, ...(priceTargets ? { priceTargets } : {}), ...(sessions ? { sessions } : {}), settings }, dropped };
+  const savedViews = Array.isArray(json["savedViews"]) ? sanitizeSavedViews(json["savedViews"]) : undefined;
+  return {
+    ok: true,
+    data: { games, scans: sanitizeScans(json["scans"]), providers, emulators, ...(priceTargets ? { priceTargets } : {}), ...(sessions ? { sessions } : {}), ...(savedViews ? { savedViews } : {}), settings },
+    dropped,
+  };
 }

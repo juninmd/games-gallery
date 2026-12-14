@@ -25,6 +25,7 @@
         { "url": "https://store.steampowered.com/*" },
         { "url": "https://api.steampowered.com/*" },
         { "url": "https://api.rawg.io/*" },
+        { "url": "https://retroachievements.org/API/*" },
         { "url": "https://www.steamgriddb.com/api/v2/*" },
         { "url": "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions*" },
         { "url": "https://blog.playstation.com/feed/*" },

@@ -5,7 +5,8 @@ import type { EmulatorInstall } from "./types";
  * project's own site/repo, ids with `winget show --exact`, Scoop manifests on GitHub, the Flathub
  * appstream API and formulae.brew.sh. Ids that could not be resolved, or that point to a third-party
  * publisher or an archived upstream, are left out on purpose: the official page is the fallback.
- * Homebrew casks marked `disabled` (e.g. failing the Gatekeeper check) are dropped too.
+ * Homebrew casks marked `disabled` (e.g. failing the Gatekeeper check) are dropped too, and so are
+ * packages already scheduled for removal (`deprecated` with a `disable_date`).
  */
 export const INSTALL_SOURCES: Record<string, EmulatorInstall> = {
   duckstation: { downloadUrl: "https://duckstation.org/windl.html", winget: "Stenzek.DuckStation", scoop: "games/duckstation", flatpak: "org.duckstation.DuckStation" },
@@ -22,7 +23,7 @@ export const INSTALL_SOURCES: Record<string, EmulatorInstall> = {
   eden: { downloadUrl: "https://git.eden-emu.dev/eden-emu/eden/releases", scoop: "games/eden", flatpak: "dev.eden_emu.eden" },
   azahar: { downloadUrl: "https://github.com/azahar-emu/azahar/releases", winget: "AzaharEmu.Azahar", scoop: "games/azahar", flatpak: "org.azahar_emu.Azahar" },
   melonds: { downloadUrl: "https://github.com/melonDS-emu/melonDS", winget: "melonDS.melonDS", scoop: "games/melonds", flatpak: "net.kuribo64.melonDS" },
-  mgba: { downloadUrl: "https://mgba.io/downloads.html", winget: "JeffreyPfau.mGBA", scoop: "games/mgba", flatpak: "io.mgba.mGBA", brew: { kind: "formula", name: "mgba" } },
+  mgba: { downloadUrl: "https://mgba.io/downloads.html", winget: "JeffreyPfau.mGBA", scoop: "games/mgba", flatpak: "io.mgba.mGBA" },
   flycast: { downloadUrl: "https://github.com/flyinghead/flycast/releases", scoop: "games/flycast", flatpak: "org.flycast.Flycast" },
   mesen: { downloadUrl: "https://github.com/nesdev-org/MesenCE/releases", scoop: "games/mesen" },
   mame: { downloadUrl: "https://www.mamedev.org/release.html", winget: "MAMEdev.MAME", scoop: "games/mame", flatpak: "org.mamedev.MAME", brew: { kind: "formula", name: "mame" } },

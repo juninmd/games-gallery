@@ -156,3 +156,28 @@
 .cs-specs dd { margin: 0; }
 .cs-credit { font-size: 11px; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .pcard:hover .pcard-photo { transform: none; } }
+
+/* Backup restore preview */
+.bp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.bp-stats div { border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; }
+.bp-stats dt { color: var(--muted); font-size: 12px; }
+.bp-stats dd { margin: 0; font-size: 22px; font-weight: 700; }
+.bp-stats [data-warn], .bp-note[data-warn] { border-color: var(--bad); color: var(--bad); }
+.bp-note { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+
+/* Saved views ("Minhas visões") */
+.saved-views { min-width: min(320px, 92vw); }
+.sv-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.sv-list li { display: flex; align-items: center; gap: 4px; }
+.sv-open { flex: 1; display: flex; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.sv-open:hover { border-color: var(--accent); }
+.sv-open small { color: var(--muted); }
+.sv-save { display: grid; gap: 8px; }
+
+/* Trophy room */
+.trophy-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.trophy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.trophy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.trophy-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.trophy-src { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgb(70 240 193 / 16%); color: var(--accent-2); }
+.trophy-src[data-src="ra"] { background: rgb(165 107 255 / 20%); color: #cdb2ff; }

@@ -6,6 +6,7 @@ import { ProbeList } from "../components/ProbeList";
 import { WindowLoginSettings } from "../components/WindowLoginSettings";
 import { CoverSourceSettings } from "../components/CoverSourceSettings";
 import { RatingSourcesSettings } from "../components/RatingSourcesSettings";
+import { RetroAchievementsSettings } from "../components/RetroAchievementsSettings";
 import { SteamSettings } from "../components/SteamSettings";
 import { PROVIDERS } from "../domain/providers";
 import { useLibrary } from "../state/library";
@@ -59,6 +60,7 @@ export function ConnectionsView() {
       </header>
       <ProbeList />
       <SteamSettings />
+      <RetroAchievementsSettings />
       <EpicAccountSettings />
       <AmazonAccountSettings />
       <PsnAccountSettings />

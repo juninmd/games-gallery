@@ -65,7 +65,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # Copy instead of hardlink: with a cold store, tsgo resolved its bundled lib.d.ts through a pnpm
+      # hardlink on Windows and panicked ("bundled: .../lib.d.ts does not exist").
+      - run: pnpm install --frozen-lockfile --package-import-method=copy
       # The web job typechecks on Linux, where a casing-only name clash (Ambient.ts vs ambient.ts)
       # is legal; on Windows/macOS it breaks `pnpm build` and with it the whole release.
       - run: pnpm typecheck

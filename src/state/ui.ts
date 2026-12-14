@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { EMPTY_FILTER, type GameFilter } from "../domain/filter";
 
-export const VIEWS = ["library", "installed", "board", "platforms", "providers", "freebies", "deals", "connections", "folders", "emulators", "stats", "settings"] as const;
+export const VIEWS = ["library", "installed", "board", "platforms", "providers", "freebies", "deals", "connections", "folders", "emulators", "stats", "trophies", "settings"] as const;
 export type View = (typeof VIEWS)[number];
 
 interface Toast {

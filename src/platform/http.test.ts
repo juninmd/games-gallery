@@ -50,10 +50,19 @@ describe("readCapped", () => {
   it("returns short bodies whole", async () => {
     expect(await readCapped(new Response("hello"), 100)).toBe("hello");
   });
-  it("decodes multibyte text across chunks and preserves character cap", async () => {
+  const multibyte = () => {
     const bytes = new TextEncoder().encode("café🎮x");
-    const body = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(bytes.slice(0, 4)); c.enqueue(bytes.slice(4)); c.close(); } });
-    expect(await readCapped(new Response(body), 6)).toBe("café🎮");
+    return new Response(new ReadableStream<Uint8Array>({ start(c) { c.enqueue(bytes.slice(0, 4)); c.enqueue(bytes.slice(4)); c.close(); } }));
+  };
+  it("caps bytes, not UTF-16 characters, decoding across chunks", async () => {
+    // "café🎮" is 6 UTF-16 units but 9 bytes: a character cap let 4-byte characters double the memory.
+    expect(await readCapped(multibyte(), 9)).toBe("café🎮");
+  });
+  it("drops a character cut by the cap instead of returning a replacement char", async () => {
+    expect(await readCapped(multibyte(), 8)).toBe("café");
+  });
+  it("reads nothing from a null body", async () => {
+    expect(await readCapped(new Response(null), 100)).toBe("");
   });
 });
 

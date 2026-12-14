@@ -61,6 +61,13 @@ export interface Emulator {
   launchVerified?: boolean;
 }
 
+/** One ROM file of a game, e.g. the European dump next to the American one. */
+export interface RomVariant {
+  /** Tags from the file name ("Europe · Rev 1"). */
+  label: string;
+  path: string;
+}
+
 export interface Game {
   id: string;
   title: string;
@@ -87,7 +94,11 @@ export interface Game {
   datName?: string;
   /** Disc/cartridge ID read from the ROM header (GameCube/Wii "GALE01", 3DS "AREE"); keys GameTDB scans. */
   romSerial?: string;
+  /** Every dump of this game found on disk (regions, revisions, discs); `romPath` is the one that plays. */
+  romVariants?: RomVariant[];
   emulatorId?: string;
+  /** Extra emulator arguments for this game only (argv, no shell); see launchArgs.ts. */
+  launchArgs?: string[];
   notes?: string;
   /** The user said this copy is not the same game as its same-title siblings in other stores. */
   separate?: boolean;

@@ -119,6 +119,12 @@ describe("catalog install data", () => {
     };
     for (const [platform, id] of Object.entries(expected)) expect(defaultEmulator(platform)?.id, platform).toBe(id);
   });
+  it("offers no Homebrew package already scheduled for removal", () => {
+    // formulae.brew.sh, 2026-12-14: mgba formula deprecated (end-of-life Qt 5), disabled on 2027-05-19.
+    const scheduled = new Set(["formula:mgba"]);
+    const offered = EMULATORS.flatMap((e) => (e.install?.brew ? [`${e.install.brew.kind}:${e.install.brew.name}`] : []));
+    expect(offered.filter((p) => scheduled.has(p))).toEqual([]);
+  });
   it("every catalog emulator has a download page", () => {
     expect(EMULATORS.filter((e) => !e.install).map((e) => e.id)).toEqual([]);
   });

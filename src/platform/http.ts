@@ -12,6 +12,7 @@ export const DEV_PROXY: Record<string, string> = {
   "https://api.github.com": "/proxy/github",
   "https://www.steamgriddb.com": "/proxy/sgdb",
   "https://raw.githubusercontent.com": "/proxy/libretrodb",
+  "https://retroachievements.org": "/proxy/ra",
 };
 const REQUEST_DEADLINE_MS = 30_000;
 const JSON_MAX_BYTES = 4 * 1024 * 1024;
@@ -120,23 +121,31 @@ export async function httpGetJson(url: string, headers?: Record<string, string>)
   return bounded(async (signal) => readJsonCapped(await httpGet(url, "application/json", signal, headers), JSON_MAX_BYTES, signal));
 }
 
-/** Reads at most `maxChars` characters and cancels the stream past that, so a hostile host cannot fill memory. */
-export async function readCapped(res: Response, maxChars: number, signal?: AbortSignal): Promise<string> {
-  if (!res.body) return (await res.text()).slice(0, maxChars);
+/**
+ * Reads at most `maxBytes` bytes of UTF-8 and cancels the stream past that, so a hostile host cannot
+ * fill memory. A character cut by the cap is dropped, never half-decoded.
+ */
+export async function readCapped(res: Response, maxBytes: number, signal?: AbortSignal): Promise<string> {
+  // A null body is an empty response by definition (Fetch spec): nothing to read, nothing to buffer.
+  if (!res.body) return "";
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
+  let bytes = 0;
   let text = "";
   let complete = false;
   try {
-    while (text.length < maxChars) {
+    while (bytes < maxBytes) {
       const { done, value } = signal ? await readWithAbort(reader.read(), signal) : await reader.read();
       if (done) { complete = true; break; }
-      text += decoder.decode(value, { stream: true });
+      const room = maxBytes - bytes;
+      const chunk = value.byteLength > room ? value.subarray(0, room) : value;
+      bytes += chunk.byteLength;
+      text += decoder.decode(chunk, { stream: true });
     }
-    if (text.length < maxChars) text += decoder.decode();
-    if (text.length >= maxChars) void reader.cancel().catch(() => undefined);
-    else complete = true;
-    return text.slice(0, maxChars);
+    // Flushing would turn a multibyte character cut by the cap into U+FFFD: only flush a finished body.
+    if (complete) text += decoder.decode();
+    else void reader.cancel().catch(() => undefined);
+    return text;
   } finally {
     if (!complete) void reader.cancel().catch(() => undefined);
     try { reader.releaseLock(); } catch { /* a timed-out read can still be pending */ }

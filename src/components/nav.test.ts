@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { View } from "../state/ui";
 import { viewTitle } from "./nav";
 
-const VIEWS: View[] = ["library", "installed", "board", "platforms", "providers", "freebies", "deals", "connections", "folders", "emulators", "stats", "settings"];
+const VIEWS: View[] = ["library", "installed", "board", "platforms", "providers", "freebies", "deals", "connections", "folders", "emulators", "stats", "trophies", "settings"];
 
 describe("viewTitle", () => {
   it("names every screen, so navigation is never announced as 'undefined'", () => {

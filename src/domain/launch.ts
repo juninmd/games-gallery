@@ -1,4 +1,5 @@
 import { EMULATOR_BY_ID, defaultEmulator } from "./emulators";
+import { extraArgsIndex } from "./launchArgs";
 import { PROVIDER_BY_ID } from "./providers";
 import type { Emulator, Game } from "./types";
 
@@ -23,18 +24,22 @@ export function resolveEmulator(game: Game): Emulator | undefined {
   return (game.emulatorId && EMULATOR_BY_ID[game.emulatorId]) || defaultEmulator(game.platformId);
 }
 
-export function renderArgs(emulator: Emulator, platformId: string, rom: string): string[] {
+/** `extras` are the game's own arguments (Game.launchArgs); they are passed verbatim, never expanded. */
+export function renderArgs(emulator: Emulator, platformId: string, rom: string, extras: string[] = []): string[] {
   const core = emulator.cores?.[platformId];
+  const at = extraArgsIndex(emulator.args);
   const out: string[] = [];
-  for (const a of emulator.args) {
+  emulator.args.forEach((a, i) => {
+    if (i === at) out.push(...extras);
     if (a === "{core}" && !core) {
       // No core: drop the placeholder and the flag before it, never pass an empty argument.
       if (out.at(-1)?.startsWith("-")) out.pop();
-      continue;
+      return;
     }
     // Function replacers: a string replacement would expand `$&`, `$$` etc. found in the path.
     out.push(a.replaceAll("{rom}", () => rom).replaceAll("{core}", () => `cores/${core}.dll`));
-  }
+  });
+  if (at >= emulator.args.length) out.push(...extras);
   return out;
 }
 
@@ -66,7 +71,7 @@ function planEmulated(game: Game, ctx: LaunchContext): LaunchPlan {
   if (rom.startsWith("-")) {
     return { kind: "blocked", reason: "Caminho da ROM não pode começar com “-”." };
   }
-  const args = renderArgs(emulator, game.platformId, rom);
+  const args = renderArgs(emulator, game.platformId, rom, game.launchArgs);
   const exe = ctx.exePaths?.[emulator.id] ?? emulator.exe;
   return { kind: "exec", exe, args, preview: [exe, ...args].map(quote).join(" ") };
 }

@@ -1,10 +1,11 @@
 import { defaultEmulator } from "../emulators";
 import { resolveEmulator } from "../launch";
-import type { DetectedEntry, Game } from "../types";
+import type { DetectedEntry, Game, RomVariant } from "../types";
 import type { FoundRom } from "./classify";
 import type { EpicInstallRecord } from "./epic";
 import { fold, slug } from "./fold";
 import { LIBRETRO_SYSTEM } from "./platformMap";
+import { mergeVariants, romLabel, variantFromPath } from "./variants";
 import { type SteamManifest, isSteamTool } from "./steam";
 
 /** `new` adds a game, `link` updates one already in the library, `same` is already up to date. */
@@ -19,6 +20,8 @@ export interface ImportItem {
   gameId?: string;
   patch?: Partial<Game>;
   romPath?: string;
+  /** ROM files found for this game in the scan (regions, discs); 1 when absent. */
+  variants?: number;
   /** Emulator that will run it (existing choice or the platform default). */
   emulatorId?: string;
   /** Visible review warning for a source-declared installation needing verification. */
@@ -45,7 +48,25 @@ const uniqueId = (base: string, taken: Set<string>) => {
   return id;
 };
 
-/** `pathOf` turns a scan-relative path into the path stored on the game (absolute in Tauri). */
+const sameVariants = (a: RomVariant[] | undefined, b: RomVariant[] | undefined) =>
+  (a ?? []).length === (b ?? []).length && (a ?? []).every((v, i) => v.path === b?.[i]?.path && v.label === b[i]?.label);
+
+/** Same platform + same clean title = one game; dumps of other regions or discs become its versions. */
+function groupRoms(roms: FoundRom[]): FoundRom[][] {
+  const groups = new Map<string, FoundRom[]>();
+  for (const rom of roms) {
+    const key = `${rom.platformId}\u0000${fold(rom.title)}`;
+    const list = groups.get(key);
+    if (list) list.push(rom);
+    else groups.set(key, [rom]);
+  }
+  return [...groups.values()];
+}
+
+/**
+ * `pathOf` turns a scan-relative path into the path stored on the game (absolute in Tauri).
+ * A rescan keeps the version the user picked (same file name) instead of switching to the first dump.
+ */
 export function planRomImport(roms: FoundRom[], games: Game[], pathOf: (rel: string) => string): ImportItem[] {
   const taken = new Set(games.map((g) => g.id));
   const firstGameByTitle = new Map<string, Game>();
@@ -53,23 +74,31 @@ export function planRomImport(roms: FoundRom[], games: Game[], pathOf: (rel: str
     const key = `${game.platformId}\u0000${fold(game.title)}`;
     if (!firstGameByTitle.has(key)) firstGameByTitle.set(key, game);
   }
-  return roms.map((rom) => {
-    const romPath = pathOf(rom.path);
-    const key = `rom:${rom.platformId}:${fold(rom.title)}`;
-    const hit = firstGameByTitle.get(`${rom.platformId}\u0000${fold(rom.title)}`);
+  return groupRoms(roms).map((group) => {
+    const first = group[0]!;
+    const found = group.map((rom) => ({ label: romLabel(rom.baseName), path: pathOf(rom.path) }));
+    const key = `rom:${first.platformId}:${fold(first.title)}`;
+    const hit = firstGameByTitle.get(`${first.platformId}\u0000${fold(first.title)}`);
     if (hit) {
-      const same = hit.romPath === romPath && hit.owned && hit.installed;
+      const current = hit.romPath ? variantFromPath(hit.romPath) : undefined;
+      const picked = found.find((v) => v.path === hit.romPath) ?? found.find((v) => current && v.label === current.label) ?? found[0]!;
+      // Union with earlier scans: ROMs can live in more than one root folder.
+      const all = mergeVariants(found, hit.romVariants ?? []);
+      const romVariants = all.length > 1 ? all : undefined;
+      const same = hit.romPath === picked.path && hit.owned && hit.installed && sameVariants(hit.romVariants, romVariants);
       return {
-        key, kind: same ? "same" : "link", title: hit.title, platformId: rom.platformId, romPath,
-        gameId: hit.id, patch: { romPath, ...ownedPatch(hit) }, emulatorId: resolveEmulator(hit)?.id,
+        key, kind: same ? "same" : "link", title: hit.title, platformId: first.platformId, romPath: picked.path, variants: found.length,
+        gameId: hit.id, patch: { romPath: picked.path, romVariants, ...ownedPatch(hit) }, emulatorId: resolveEmulator(hit)?.id,
       } satisfies ImportItem;
     }
+    const romPath = found[0]!.path;
     const game: Game = {
-      id: uniqueId(`scan-${rom.platformId}-${slug(rom.title)}`, taken),
-      title: rom.title, platformId: rom.platformId, providerId: "roms", year: 0, genres: [],
-      coverUrl: coverFor(rom), status: "backlog", owned: true, installed: true, playtimeH: 0, romPath,
+      id: uniqueId(`scan-${first.platformId}-${slug(first.title)}`, taken),
+      title: first.title, platformId: first.platformId, providerId: "roms", year: 0, genres: [],
+      coverUrl: coverFor(first), status: "backlog", owned: true, installed: true, playtimeH: 0, romPath,
+      ...(found.length > 1 ? { romVariants: mergeVariants(found) } : {}),
     };
-    return { key, kind: "new", title: rom.title, platformId: rom.platformId, game, romPath, emulatorId: defaultEmulator(rom.platformId)?.id } satisfies ImportItem;
+    return { key, kind: "new", title: first.title, platformId: first.platformId, game, romPath, variants: found.length, emulatorId: defaultEmulator(first.platformId)?.id } satisfies ImportItem;
   });
 }
 

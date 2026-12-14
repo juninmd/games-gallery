@@ -4,7 +4,7 @@
 use keyring::Entry;
 
 const SERVICE: &str = "games-gallery";
-const ALLOWED: [&str; 4] = ["steamKey", "steamToken", "rawgKey", "sgdbKey"];
+const ALLOWED: [&str; 5] = ["steamKey", "steamToken", "rawgKey", "sgdbKey", "raKey"];
 // The Steam access token is a JWT, longer than the API keys.
 const MAX_LEN: usize = 1024;
 
@@ -63,6 +63,7 @@ mod tests {
         }
         assert!(entry("steamKey").is_ok());
         assert!(entry("steamToken").is_ok());
+        assert!(entry("raKey").is_ok());
     }
 
     #[test]

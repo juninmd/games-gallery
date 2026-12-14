@@ -1,4 +1,4 @@
-import { BarChart3, Blocks, Cpu, FolderSearch, Gamepad2, Gift, HardDriveDownload, Plug, Tags, Kanban, Library, Settings, Store } from "lucide-react";
+import { BarChart3, Trophy, Blocks, Cpu, FolderSearch, Gamepad2, Gift, HardDriveDownload, Plug, Tags, Kanban, Library, Settings, Store } from "lucide-react";
 import type { ReactNode } from "react";
 import type { View } from "../state/ui";
 
@@ -29,6 +29,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { view: "connections", label: "Conexões", icon: <Plug size={18} />, keywords: "steam web api chave login epic reviews rawg providers" },
       { view: "emulators", label: "Emuladores", icon: <Cpu size={18} />, keywords: "retroarch dolphin" },
       { view: "stats", label: "Estatísticas", icon: <BarChart3 size={18} />, keywords: "numeros horas graficos" },
+      { view: "trophies", label: "Troféus", icon: <Trophy size={18} />, keywords: "conquistas achievements retroachievements steam trofeus" },
       { view: "settings", label: "Ajustes", icon: <Settings size={18} />, keywords: "backup configuracoes" },
     ],
   },
@@ -45,6 +46,7 @@ export const DOCK_GROUPS: DockItem[][] = [
   NAV_GROUPS[1]!.items.filter((n) => n.view === "deals" || n.view === "freebies"),
   [
     NAV_GROUPS[2]!.items.find((n) => n.view === "stats")!,
+    NAV_GROUPS[2]!.items.find((n) => n.view === "trophies")!,
     { view: "connections", label: "Central", icon: <Blocks size={18} /> },
   ],
 ];
