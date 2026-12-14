@@ -63,6 +63,7 @@ mod tests {
         }
         assert!(entry("steamKey").is_ok());
         assert!(entry("steamToken").is_ok());
+        assert!(entry("raKey").is_ok());
     }
 
     #[test]

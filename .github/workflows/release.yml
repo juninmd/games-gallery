@@ -86,7 +86,8 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: node scripts/release/stamp.mjs "$VERSION"
-      - run: pnpm install --frozen-lockfile
+      # Windows copies from the store: tsgo can fail to find its lib.d.ts through a hardlink (see ci.yml).
+      - run: pnpm install --frozen-lockfile ${{ runner.os == 'Windows' && '--package-import-method=copy' || '' }}
       # Signed updates need the private key (secret) and its public half (repository variable). The
       # public key and the update endpoint are merged into the Tauri config of this build only.
       - name: Configure signed updates
