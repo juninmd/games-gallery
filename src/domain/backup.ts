@@ -13,7 +13,7 @@ export const BACKUP_APP = "games-gallery";
 export const BACKUP_VERSION = 1;
 export const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
 const MAX_GAMES = 20_000;
-const MAX_SCANS = 50;
+export const MAX_SCANS = 50;
 
 export interface BackupScan {
   id: string;

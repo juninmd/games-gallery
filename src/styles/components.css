@@ -156,3 +156,11 @@
 .cs-specs dd { margin: 0; }
 .cs-credit { font-size: 11px; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .pcard:hover .pcard-photo { transform: none; } }
+
+/* Backup restore preview */
+.bp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.bp-stats div { border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; }
+.bp-stats dt { color: var(--muted); font-size: 12px; }
+.bp-stats dd { margin: 0; font-size: 22px; font-weight: 700; }
+.bp-stats [data-warn], .bp-note[data-warn] { border-color: var(--bad); color: var(--bad); }
+.bp-note { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
