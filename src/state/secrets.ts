@@ -18,12 +18,16 @@ interface SecretsState {
   steamKey: string;
   /** Steam store access token (JWT, ~24h): only needed for the Steam Families shared library. */
   steamToken: string;
+  /** RetroAchievements username (public, persisted) and Web API key (vault only). */
+  raUser: string;
+  raKey: string;
   hydrated: boolean;
   setRawgKey: (key: string) => Promise<void>;
   setSgdbKey: (key: string) => Promise<void>;
   setSteamReviews: (on: boolean) => void;
   setSteam: (patch: { steamId?: string; steamKey?: string }) => Promise<void>;
   setSteamToken: (token: string) => Promise<void>;
+  setRetroAchievements: (patch: { raUser?: string; raKey?: string }) => Promise<void>;
   /** Loads keys from the vault and moves any legacy plaintext keys into it. Call once at boot. */
   hydrate: () => Promise<void>;
   clear: () => Promise<void>;
@@ -46,6 +50,8 @@ export const useSecrets = create<SecretsState>()(
       steamId: "",
       steamKey: "",
       steamToken: "",
+      raUser: "",
+      raKey: "",
       hydrated: false,
       setRawgKey: async (key) => {
         const rawgKey = key.trim();
@@ -68,6 +74,11 @@ export const useSecrets = create<SecretsState>()(
         set({ steamToken });
         await store("steamToken", steamToken);
       },
+      setRetroAchievements: async (patch) => {
+        const raKey = patch.raKey === undefined ? get().raKey : patch.raKey.trim();
+        set((s) => ({ raUser: patch.raUser === undefined ? s.raUser : patch.raUser.trim(), raKey }));
+        if (patch.raKey !== undefined) await store("raKey", raKey);
+      },
       hydrate: async () => {
         if (get().hydrated) return;
         if (!vaultAvailable()) {
@@ -79,23 +90,23 @@ export const useSecrets = create<SecretsState>()(
           const { rawgKey: legacyRawg, steamKey: legacySteam } = get();
           if (legacyRawg) await vaultSet("rawgKey", legacyRawg);
           if (legacySteam) await vaultSet("steamKey", legacySteam);
-          const [rawgKey, steamKey, sgdbKey, steamToken] = await Promise.all([vaultGet("rawgKey"), vaultGet("steamKey"), vaultGet("sgdbKey"), vaultGet("steamToken")]);
-          set({ rawgKey: rawgKey ?? "", steamKey: steamKey ?? "", sgdbKey: sgdbKey ?? "", steamToken: steamToken ?? "", hydrated: true });
+          const [rawgKey, steamKey, sgdbKey, steamToken, raKey] = await Promise.all([vaultGet("rawgKey"), vaultGet("steamKey"), vaultGet("sgdbKey"), vaultGet("steamToken"), vaultGet("raKey")]);
+          set({ rawgKey: rawgKey ?? "", steamKey: steamKey ?? "", sgdbKey: sgdbKey ?? "", steamToken: steamToken ?? "", raKey: raKey ?? "", hydrated: true });
         } catch {
           // Vault unreachable: keep what is in memory, retry on the next boot.
           set({ hydrated: true });
         }
       },
       clear: async () => {
-        set({ rawgKey: "", sgdbKey: "", steamId: "", steamKey: "", steamToken: "", steamReviews: true });
-        if (vaultAvailable()) await Promise.allSettled([vaultDelete("rawgKey"), vaultDelete("steamKey"), vaultDelete("sgdbKey"), vaultDelete("steamToken")]);
+        set({ rawgKey: "", sgdbKey: "", steamId: "", steamKey: "", steamToken: "", raUser: "", raKey: "", steamReviews: true });
+        if (vaultAvailable()) await Promise.allSettled([vaultDelete("rawgKey"), vaultDelete("steamKey"), vaultDelete("sgdbKey"), vaultDelete("steamToken"), vaultDelete("raKey")]);
       },
     }),
     {
       name: "games-gallery:secrets:v1",
       version: 1,
       // Keys are deliberately absent: persisting them is what this module exists to prevent.
-      partialize: ({ steamReviews, steamId }) => ({ steamReviews, steamId }),
+      partialize: ({ steamReviews, steamId, raUser }) => ({ steamReviews, steamId, raUser }),
       merge: (persisted, current) => {
         const state = (typeof persisted === "object" && persisted !== null ? persisted : {}) as Record<string, unknown>;
         return {
@@ -105,6 +116,7 @@ export const useSecrets = create<SecretsState>()(
           steamKey: clean(state["steamKey"], 40),
           steamReviews: state["steamReviews"] !== false,
           steamId: clean(state["steamId"], 20),
+          raUser: clean(state["raUser"], 32),
         };
       },
     },

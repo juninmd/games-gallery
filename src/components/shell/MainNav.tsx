@@ -15,7 +15,7 @@ const isTyping = (el: EventTarget | null) =>
 /** The Central reopens on the system screen used last. */
 let lastCentral: View = "connections";
 
-/** Navigation: Sonido's NavRail from 768px, its Dock at the bottom below; keys 1–8 jump. */
+/** Navigation: Sonido's NavRail from 768px, its Dock at the bottom below; keys 1–9 jump. */
 export function MainNav() {
   const view = useUi((s) => s.view);
   const go = useUi((s) => s.go);

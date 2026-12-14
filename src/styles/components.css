@@ -173,3 +173,11 @@
 .sv-open:hover { border-color: var(--accent); }
 .sv-open small { color: var(--muted); }
 .sv-save { display: grid; gap: 8px; }
+
+/* Trophy room */
+.trophy-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.trophy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.trophy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.trophy-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.trophy-src { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgb(70 240 193 / 16%); color: var(--accent-2); }
+.trophy-src[data-src="ra"] { background: rgb(165 107 255 / 20%); color: #cdb2ff; }

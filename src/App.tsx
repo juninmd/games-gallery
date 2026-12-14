@@ -47,6 +47,7 @@ const loaders: Partial<Record<View, Loader>> = {
   providers: () => import("./views/ProvidersView").then((m) => ({ default: m.ProvidersView })),
   emulators: () => import("./views/EmulatorsView").then((m) => ({ default: m.EmulatorsView })),
   stats: () => import("./views/StatsView").then((m) => ({ default: m.StatsView })),
+  trophies: () => import("./views/TrophiesView").then((m) => ({ default: m.TrophiesView })),
   settings: () => import("./views/SettingsView").then((m) => ({ default: m.SettingsView })),
 };
 

@@ -30,6 +30,7 @@ export default defineConfig({
       "/proxy/github": proxy("https://api.github.com", "/proxy/github"),
       "/proxy/sgdb": proxy("https://www.steamgriddb.com", "/proxy/sgdb"),
       "/proxy/libretrodb": proxy("https://raw.githubusercontent.com", "/proxy/libretrodb"),
+      "/proxy/ra": proxy("https://retroachievements.org", "/proxy/ra"),
     },
   },
   test: { environment: "node", include: ["src/**/*.test.ts"], testTimeout: 20_000 },

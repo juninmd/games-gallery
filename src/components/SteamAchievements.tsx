@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
-import { parseAchievements, type AchievementSummary } from "../domain/achievements";
+import type { AchievementSummary } from "../domain/achievements";
 import type { Game } from "../domain/types";
-import { httpGetJson } from "../platform/http";
-import { achievementsUrl, isValidSteamId, isValidSteamKey } from "../platform/steamApi";
+import { cachedSteamAchievements, fetchSteamAchievements, hasSteamAchievements } from "../platform/steamAchievements";
+import { isValidSteamId, isValidSteamKey } from "../platform/steamApi";
 import { useSecrets } from "../state/secrets";
 
 type Result = { state: "loading" } | { state: "done"; data: AchievementSummary | null } | { state: "error" };
 
-/** In-memory cache per account + app, so reopening the drawer does not refetch. */
-const cache = new Map<string, AchievementSummary | null>();
 const dateFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" });
 
 export const canShowAchievements = (game: Game, steamId: string, steamKey: string) =>
@@ -19,18 +17,18 @@ export function SteamAchievements({ game }: { game: Game }) {
   const steamId = useSecrets((s) => s.steamId);
   const steamKey = useSecrets((s) => s.steamKey);
   const appId = game.storeId ?? "";
-  const cacheKey = `${steamId}:${appId}`;
-  const [result, setResult] = useState<Result>(() => (cache.has(cacheKey) ? { state: "done", data: cache.get(cacheKey)! } : { state: "loading" }));
+  const [result, setResult] = useState<Result>(() =>
+    hasSteamAchievements(appId, steamId) ? { state: "done", data: cachedSteamAchievements(appId, steamId) ?? null } : { state: "loading" });
 
   useEffect(() => {
-    if (cache.has(cacheKey)) return setResult({ state: "done", data: cache.get(cacheKey)! });
+    if (hasSteamAchievements(appId, steamId)) return setResult({ state: "done", data: cachedSteamAchievements(appId, steamId) ?? null });
     let alive = true;
     setResult({ state: "loading" });
-    httpGetJson(achievementsUrl(appId, steamId, steamKey))
-      .then((json) => { const data = parseAchievements(json); cache.set(cacheKey, data); if (alive) setResult({ state: "done", data }); })
+    fetchSteamAchievements(appId, steamId, steamKey)
+      .then((data) => alive && setResult({ state: "done", data }))
       .catch(() => alive && setResult({ state: "error" }));
     return () => { alive = false; };
-  }, [appId, cacheKey, steamId, steamKey]);
+  }, [appId, steamId, steamKey]);
 
   if (result.state === "loading") return <p className="muted small" aria-live="polite">Carregando conquistas…</p>;
   if (result.state === "error") return <p className="muted small">Não foi possível ler as conquistas. Na Steam, deixe “Detalhes dos jogos” como público.</p>;

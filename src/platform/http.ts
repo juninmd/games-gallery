@@ -12,6 +12,7 @@ export const DEV_PROXY: Record<string, string> = {
   "https://api.github.com": "/proxy/github",
   "https://www.steamgriddb.com": "/proxy/sgdb",
   "https://raw.githubusercontent.com": "/proxy/libretrodb",
+  "https://retroachievements.org": "/proxy/ra",
 };
 const REQUEST_DEADLINE_MS = 30_000;
 const JSON_MAX_BYTES = 4 * 1024 * 1024;
