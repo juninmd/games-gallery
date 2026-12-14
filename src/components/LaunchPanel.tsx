@@ -45,6 +45,17 @@ function EmulationFields({ game }: { game: Game }) {
         </div>
       )}
       {chosen && <p className={`note ${chosen.needsBios ? "warn" : ""}`}>{chosen.notes}</p>}
+      {game.romVariants && game.romVariants.length > 1 && (
+        <Select
+          label="Versão"
+          value={game.romPath ?? ""}
+          onChange={(romPath) => patchGame(game.id, { romPath, romCrc32: undefined, datName: undefined, romSerial: undefined })}
+          options={[
+            ...(game.romVariants.some((v) => v.path === game.romPath) ? [] : [{ value: game.romPath ?? "", label: "Caminho manual" }]),
+            ...game.romVariants.map((v) => ({ value: v.path, label: v.label })),
+          ]}
+        />
+      )}
       <TextField
         label="ROM / ISO"
         value={game.romPath ?? ""}

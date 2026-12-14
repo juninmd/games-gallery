@@ -24,7 +24,7 @@ describe("diffBackup", () => {
   });
   it("ignores key order and undefined fields when comparing", () => {
     const here = data([{ ...game("a"), notes: undefined }]);
-    const file = data([JSON.parse(JSON.stringify({ playtimeH: 1, ...game("a") }))]);
+    const file = data([Object.fromEntries(Object.entries(game("a")).reverse()) as Game]);
     expect(diffBackup(here, file)).toMatchObject({ changed: [], unchanged: 1 });
   });
   it("does not count sessions as lost when the backup carries none (restore keeps them)", () => {

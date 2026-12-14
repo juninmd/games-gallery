@@ -6,6 +6,7 @@ import { PROVIDER_BY_ID } from "./providers";
 import { sanitizeSessions, type PlaySession } from "./sessions";
 import { CRC32 } from "./dat";
 import { ROM_SERIAL } from "./gametdb";
+import { sanitizeVariants } from "./scan/variants";
 import { STATUS_ORDER } from "./status";
 import type { Game } from "./types";
 
@@ -105,6 +106,7 @@ export function sanitizeGame(raw: unknown, profile: "backup" | "storage" = "back
     romCrc32: typeof raw["romCrc32"] === "string" && CRC32.test(raw["romCrc32"]) ? raw["romCrc32"] : undefined,
     datName: text(raw["datName"], 300),
     romSerial: typeof raw["romSerial"] === "string" && ROM_SERIAL.test(raw["romSerial"]) ? raw["romSerial"] : undefined,
+    romVariants: sanitizeVariants(raw["romVariants"]),
     emulatorId: emulatorId && has(EMULATOR_BY_ID, emulatorId) ? emulatorId : undefined,
     notes: text(raw["notes"], 5000),
     separate: raw["separate"] === true ? true : undefined,
