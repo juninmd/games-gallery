@@ -10,6 +10,7 @@ import { STATUS_COLOR, STATUS_LABEL } from "../domain/status";
 import type { PlayStatus } from "../domain/types";
 import { useLibrary } from "../state/library";
 import { FacetList } from "./FacetList";
+import { SavedViews } from "./SavedViews";
 import { DENSITIES, useUi, type Density } from "../state/ui";
 
 const SORTS: [SortKey, string][] = [
@@ -90,6 +91,7 @@ export function FilterBar({ lockInstalled = false }: { lockInstalled?: boolean }
       </div>
 
       <div className="library-bar-end">
+        <SavedViews />
         <button type="button" className="bar-btn" popoverTarget="library-filters" aria-label={`Mais filtros${extra ? `, ${extra} ativos` : ""}`}>
           <SlidersHorizontal size={14} aria-hidden /> Filtros{extra > 0 && <span className="bar-count">{extra}</span>}
         </button>

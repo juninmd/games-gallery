@@ -6,6 +6,7 @@ import { PROVIDER_BY_ID } from "./providers";
 import { sanitizeSessions, type PlaySession } from "./sessions";
 import { CRC32 } from "./dat";
 import { ROM_SERIAL } from "./gametdb";
+import { sanitizeSavedViews, type SavedView } from "./savedViews";
 import { sanitizeVariants } from "./scan/variants";
 import { STATUS_ORDER } from "./status";
 import type { Game } from "./types";
@@ -36,6 +37,8 @@ export interface BackupData {
   priceTargets?: PriceTargets;
   /** Play sessions; absent = keep the current ones on restore. */
   sessions?: PlaySession[];
+  /** Saved library filters; absent = keep the current ones on restore. */
+  savedViews?: SavedView[];
   /** Missing or invalid fields preserve the current setting; an empty string explicitly clears it. */
   settings: Partial<{ romsDir: string; emulatorsDir: string }>;
 }
@@ -181,5 +184,10 @@ export function parseBackup(text: string): ParseResult {
   if (emulatorsDir !== undefined) settings.emulatorsDir = emulatorsDir;
   const priceTargets = isObj(json["priceTargets"]) ? sanitizeTargets(json["priceTargets"]) : undefined;
   const sessions = Array.isArray(json["sessions"]) ? sanitizeSessions(json["sessions"]) : undefined;
-  return { ok: true, data: { games, scans: sanitizeScans(json["scans"]), providers, emulators, ...(priceTargets ? { priceTargets } : {}), ...(sessions ? { sessions } : {}), settings }, dropped };
+  const savedViews = Array.isArray(json["savedViews"]) ? sanitizeSavedViews(json["savedViews"]) : undefined;
+  return {
+    ok: true,
+    data: { games, scans: sanitizeScans(json["scans"]), providers, emulators, ...(priceTargets ? { priceTargets } : {}), ...(sessions ? { sessions } : {}), ...(savedViews ? { savedViews } : {}), settings },
+    dropped,
+  };
 }

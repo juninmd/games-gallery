@@ -1,10 +1,11 @@
 import { CommandPalette as SonidoPalette, defaultCommandFilter, type Command } from "@juninmd/sonido";
-import { Copy, Gamepad2, Keyboard, Plus, RefreshCw, HandCoins } from "lucide-react";
+import { Bookmark, Copy, Gamepad2, Keyboard, Plus, RefreshCw, HandCoins } from "lucide-react";
 import { useCallback } from "react";
 import { groupGames } from "../domain/duplicates";
 import { createGameQueryMatcher } from "../domain/filter";
 import { PLATFORM_BY_ID } from "../domain/platforms";
 import { useLibrary } from "../state/library";
+import { openSavedView, useSavedViews } from "../state/savedViews";
 import { useUi } from "../state/ui";
 import { NAV_GROUPS } from "./nav";
 import { storeSummary } from "./StoreChips";
@@ -19,6 +20,7 @@ export function CommandPalette() {
   const select = useUi((s) => s.select);
   const setAddOpen = useUi((s) => s.setAddOpen);
   const games = useLibrary((s) => s.games);
+  const views = useSavedViews((s) => s.views);
 
   const commands = useCallback((query: string): Command[] => {
     const base: Command[] = [
@@ -31,6 +33,10 @@ export function CommandPalette() {
         id: `mode:${d}`, group: "Exibição", label: `Mostrar como ${label}`, hint: "biblioteca", icon: <Gamepad2 size={17} />,
         keywords: "modo densidade grade lista caixas trilhos capas exibir",
         run: () => { useUi.getState().setDensity(d); if (useUi.getState().view !== "installed") go("library"); },
+      })),
+      ...views.map<Command>((v) => ({
+        id: `view:${v.id}`, group: "Minhas visões", label: v.name, hint: "visão salva", icon: <Bookmark size={17} />,
+        keywords: "visao filtro salvo colecao", run: () => openSavedView(v),
       })),
       ...NAV_GROUPS.flatMap((g) => g.items.map((n) => ({
         id: `go:${n.view}`, group: "Ir para", label: n.label, hint: g.title, icon: n.icon, run: () => go(n.view),
@@ -46,7 +52,7 @@ export function CommandPalette() {
       icon: <Gamepad2 size={17} />, run: () => select(g.id),
     }));
     return [...base, ...found];
-  }, [games, go, select, setAddOpen]);
+  }, [games, views, go, select, setAddOpen]);
 
 
   return (

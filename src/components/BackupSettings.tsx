@@ -6,6 +6,7 @@ import { diffBackup, mergeBackup, type BackupDiff, type RestoreMode } from "../d
 import { pickTextFile, saveTextFile } from "../platform/files";
 import { useLibrary } from "../state/library";
 import { usePriceAlerts } from "../state/priceAlerts";
+import { useSavedViews } from "../state/savedViews";
 import { useSessions } from "../state/sessions";
 import { useUi } from "../state/ui";
 
@@ -18,7 +19,7 @@ interface Pending {
 /** Everything a backup holds, read from the live stores. */
 function currentData(): BackupData {
   const { games, scans, providers, emulators, settings } = useLibrary.getState();
-  return { games, scans, providers, emulators, priceTargets: usePriceAlerts.getState().targets, sessions: useSessions.getState().sessions, settings };
+  return { games, scans, providers, emulators, priceTargets: usePriceAlerts.getState().targets, sessions: useSessions.getState().sessions, savedViews: useSavedViews.getState().views, settings };
 }
 
 const names = (games: { title: string }[], max = 3) =>
@@ -63,6 +64,7 @@ export function BackupSettings() {
     useLibrary.getState().restore(next);
     if (next.priceTargets) usePriceAlerts.setState({ targets: next.priceTargets });
     if (next.sessions) useSessions.getState().replace(next.sessions);
+    if (next.savedViews) useSavedViews.getState().replace(next.savedViews);
     setPending(null);
     toast(mode === "merge"
       ? `Backup mesclado: ${diff.added.length} novos, ${diff.changed.length} atualizados, ${diff.onlyHere.length} mantidos`

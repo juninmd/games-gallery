@@ -76,6 +76,7 @@ export function mergeBackup(current: BackupData, incoming: BackupData): BackupDa
     emulators: { ...current.emulators, ...incoming.emulators },
     priceTargets: { ...current.priceTargets, ...incoming.priceTargets },
     sessions,
+    savedViews: [...(current.savedViews ?? []), ...(incoming.savedViews ?? []).filter((v) => !current.savedViews?.some((c) => c.search === v.search))],
     settings: { ...current.settings, ...incoming.settings },
   };
 }
