@@ -1,4 +1,5 @@
 import { canLend, MAX_LOAN_NAME, normalizeTags } from "./collection";
+import { sanitizeLaunchArgs } from "./launchArgs";
 import { EMULATOR_BY_ID } from "./emulators";
 import { PLATFORM_BY_ID } from "./platforms";
 import { sanitizeTargets, type PriceTargets } from "./priceAlerts";
@@ -111,6 +112,7 @@ export function sanitizeGame(raw: unknown, profile: "backup" | "storage" = "back
     romSerial: typeof raw["romSerial"] === "string" && ROM_SERIAL.test(raw["romSerial"]) ? raw["romSerial"] : undefined,
     romVariants: sanitizeVariants(raw["romVariants"]),
     emulatorId: emulatorId && has(EMULATOR_BY_ID, emulatorId) ? emulatorId : undefined,
+    launchArgs: sanitizeLaunchArgs(raw["launchArgs"]),
     notes: text(raw["notes"], 5000),
     separate: raw["separate"] === true ? true : undefined,
     tags: tags.length ? tags : undefined,

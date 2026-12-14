@@ -1,13 +1,42 @@
 import { Button, ProgressBar, Select, TextField } from "@juninmd/sonido";
 import { Download } from "lucide-react";
+import { useState } from "react";
 import { NO_EMULATOR_NOTE, emulatorsFor } from "../domain/emulators";
 import { resolveEmulator } from "../domain/launch";
+import { formatArgs, parseArgs } from "../domain/launchArgs";
 import { PLATFORM_BY_ID } from "../domain/platforms";
 import type { Game } from "../domain/types";
 import { useLibrary } from "../state/library";
 import { useTasks } from "../state/tasks";
 import { useUi } from "../state/ui";
 import type { LaunchState } from "./useLaunch";
+
+/** Extra arguments for this game only; saved when the text parses, kept as an argv list. */
+function ExtraArgs({ game }: { game: Game }) {
+  const patchGame = useLibrary((s) => s.patchGame);
+  const [draft, setDraft] = useState<string | null>(null);
+  const text = draft ?? formatArgs(game.launchArgs);
+  const parsed = parseArgs(text);
+  const onChange = (value: string) => {
+    setDraft(value);
+    const r = parseArgs(value);
+    if (r.ok) patchGame(game.id, { launchArgs: r.args.length ? r.args : undefined });
+  };
+  return (
+    <TextField
+      label="Argumentos extras deste jogo"
+      value={text}
+      placeholder="--fullscreen"
+      maxLength={2000}
+      autoComplete="off"
+      spellCheck={false}
+      hint="Vão para o emulador antes da ROM, como estão, sem passar por um shell."
+      error={parsed.ok ? undefined : parsed.error}
+      onChange={(e) => onChange(e.target.value)}
+      onBlur={() => setDraft(null)}
+    />
+  );
+}
 
 function EmulationFields({ game }: { game: Game }) {
   const emulators = useLibrary((s) => s.emulators);
@@ -68,6 +97,7 @@ function EmulationFields({ game }: { game: Game }) {
           CRC32 {game.romCrc32}: {game.datName ? `confere com o DAT (${game.datName})` : "não está no DAT carregado"}
         </p>
       )}
+      <ExtraArgs game={game} />
       {game.romSerial && <p className="note">ID do disco {game.romSerial} · capa completa da caixa: GameTDB</p>}
     </div>
   );
