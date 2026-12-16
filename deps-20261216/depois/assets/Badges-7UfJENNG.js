@@ -1,0 +1,1 @@
+import{Dr as e,fn as t,gr as n}from"./index-DvcLZ5M7.js";var r=e();function i({id:e}){let i=t[e];return r.jsx(n,{style:{borderColor:i?.color,color:i?.color},title:i?.name,children:i?.short??e})}export{i as t};

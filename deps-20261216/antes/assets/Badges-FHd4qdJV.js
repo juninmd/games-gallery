@@ -1,0 +1,1 @@
+import{dr as e,er as t}from"./index-BRjq6rp2.js";import{T as n}from"./gametdb-CEXPzzdc.js";import"./providers-DZQrgoYu.js";var r=e();function i({id:e}){let i=n[e];return(0,r.jsx)(t,{style:{borderColor:i?.color,color:i?.color},title:i?.name,children:i?.short??e})}export{i as t};
