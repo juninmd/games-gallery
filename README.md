@@ -128,7 +128,7 @@ A chave pública e o endereço do `latest.json` são mesclados na configuração
 | Jogos grátis | jogos gratuitos da Epic Games Store (agora e em breve) e jogos do mês do PlayStation Plus, com abrir na loja, wishlist e “já resgatei” |
 | Estatísticas | totais, % zerados, nota média, distribuição por status/nota/plataforma/provedor, mais jogados, backlog nunca jogado |
 | Plataformas | 34 plataformas e se há emulador pronto, a instalar, ou nenhum viável (PS5, Xbox One, Series) |
-| Provedores | 18 lojas/serviços: de onde cada um é lido, o que foi detectado, quando foi a última leitura e o motivo quando não dá para ler |
+| Provedores | 19 lojas/serviços: de onde cada um é lido, o que foi detectado, quando foi a última leitura e o motivo quando não dá para ler |
 | Emuladores | 35 emuladores, página oficial de download e comandos de instalação (winget, Scoop, Flatpak, Homebrew) com botão copiar, script único dos que faltam, plataformas, BIOS exigida, comando de launch, instalar/remover, e os jogos da biblioteca que usam cada um (quantos estão prontos para jogar) |
 | Drawer do jogo | status, nota, horas, notas pessoais, emulador escolhido, caminho da ROM e o comando exato que seria executado |
 
@@ -224,7 +224,7 @@ Nada de biblioteca de demonstração: o app lê o que existe no computador e o q
 - **Pegasus Frontend:** em Ajustes, exporte um `metadata.pegasus.txt` (uma coleção por plataforma, com o comando do emulador e as ROMs em caminho absoluto, ano, gênero e nota) e adicione a pasta nas fontes do Pegasus.
 - **Calendário de lançamentos:** em Promoções, os jogos ainda não lançados da wishlist da Steam aparecem agrupados pelo mês previsto (ou trimestre/ano, conforme a precisão que a Steam publica), com os sem data no fim.
 - **Jogos emulados na Steam:** em Ajustes, um botão adiciona todo jogo emulado que já abre pelo app como "jogo não Steam" (em `userdata/<conta>/config/shortcuts.vdf`, mantendo os atalhos existentes, ignorando repetidos e salvando `shortcuts.vdf.bak`). Feche a Steam antes; depois os jogos aparecem no Big Picture e no Steam Deck.
-- **Dados em arquivo:** no app instalado, a biblioteca e o histórico de sessões ficam em `state/` dentro da pasta de dados do app (um JSON por área, gravado de forma atômica), sem o limite do armazenamento do navegador. Na primeira abertura os dados antigos são copiados sozinhos. Detalhes em [docs/adr/0001](docs/adr/0001-estado-em-arquivo.md).
+- **Dados em arquivo:** no app instalado, a biblioteca, o histórico de sessões e as visões salvas ficam em `state/` dentro da pasta de dados do app (um JSON por área, gravado de forma atômica), sem o limite do armazenamento do navegador. Na primeira abertura os dados antigos são copiados sozinhos. Detalhes em [docs/adr/0001](docs/adr/0001-estado-em-arquivo.md).
 - **Controle e modo TV:** qualquer controle no padrão Xbox/PlayStation navega pela interface (direcional ou analógico move o foco, A abre, B volta/fecha, Start abre a paleta). Em Ajustes, o **Modo TV** aumenta as letras e o anel de foco para jogar no sofá; o app sugere ligar quando um controle conecta.
 - **Ofertas acabando:** promoções que terminam em até três dias ganham a etiqueta "Acaba em menos de 24 h" ou "Acaba em N dias", calculada pelo tempo restante (não depende do fuso).
 - **Aviso de preço-alvo:** em qualquer oferta ou item da wishlist, "Avisar" guarda o preço que você pagaria por aquele título (em qualquer loja, na mesma moeda). Ao abrir o app, as ofertas em cache são conferidas e um aviso diz o que chegou ao alvo; a seção "Alertas de preço" e o contador em Promoções mostram o resto. Os alvos ficam só neste computador (`localStorage`), nada é enviado, e entram no backup JSON (um backup antigo sem alvos não apaga os atuais). Destaque, "Jogando agora" e o sorteio do backlog contam um jogo por título, com as horas somadas das lojas.
@@ -238,11 +238,11 @@ Nada de biblioteca de demonstração: o app lê o que existe no computador e o q
 ### Limites conhecidos
 
 - O scan continua usando pasta + extensão; o CRC32 contra o DAT é uma conferência posterior, que não muda a plataforma do jogo. ROM compactada e cabeçalho (ex.: iNES) não são tratados.
-- A biblioteca persiste em `localStorage`; SQLite no backend é fase 2.
+- A biblioteca, o histórico de sessões e as visões salvas ficam em `state/` no app instalado (arquivos JSON por área); no navegador (`pnpm dev`) e para os demais stores, `localStorage`. SQLite no backend é fase 2.
 - **Ubisoft Connect, o que a engenharia reversa mostrou:** `cache/ownership/*.vdat`, `cache/configuration/*.vdat` e `user.vdat` são envelopes protobuf (`{versão, id da chave de 32 hex, nonce de 12 bytes, tag de 16 bytes}` + texto cifrado, padrão de AES-GCM). A chave vem de `ConnectSecureStorage.dat`, outro protobuf cujo payload não é um blob DPAPI (`CryptUnprotectData` rejeita), então a derivação está dentro do binário do launcher. Ler isso exigiria contornar a proteção do launcher sobre um cache que também guarda chaves de CD; por isso o app não tenta e usa o login de conta.
 - Comprados da Ubisoft, EA e Battle.net só aparecem pelo login de conta (Conexões); sem ele, não há fonte local legível (cache criptografado ou biblioteca só no servidor). O app **não depende do GOG Galaxy** para nenhuma loja de terceiros. Jogos instalados (ids do registro) e comprados (ids da conta) são unidos pelo título normalizado.
 - Xbox app / Game Pass PC: só os instalados (`<unidade>:\XboxGames\*\Content\MicrosoftGame.Config`). Os comprados exigiriam login Microsoft (XSTS), ainda não implementado; antes vinham do Galaxy.
-- As chaves (Steam Web API e RAWG) ficam no cofre do sistema (Gerenciador de Credenciais do Windows, Keychain ou Secret Service) e só são enviadas ao host da própria API. Perfis antigos que as tinham em `localStorage` são migrados e limpos no primeiro boot. No navegador (`pnpm dev`) não há cofre: a chave vale só para a sessão.
+- As chaves (Steam Web API, Steam token, RAWG, RetroAchievements e SteamGridDB) ficam no cofre do sistema (Gerenciador de Credenciais do Windows, Keychain ou Secret Service) e só são enviadas ao host da própria API. Perfis antigos que as tinham em `localStorage` são migrados e limpos no primeiro boot. No navegador (`pnpm dev`) não há cofre: a chave vale só para a sessão.
 
 ## Smoke tests
 
@@ -257,18 +257,18 @@ Na tela **Conexões**, o botão **Testar** faz a mesma verificação com as suas
 ## Estrutura
 
 ```
-src/domain/     tipos, catálogos (platforms, providers, emulators), launch.ts, filter.ts, gameFactory.ts, detect.ts
-src/state/      zustand: library (+ libraryPersistence, libraryEmulators), ui (navegação/filtros), tasks (jobs reais), secrets (chaves)
-src/components/ Cover, GameCard, GameDrawer, LaunchPanel, FilterBar, ...
+src/domain/     tipos, catálogos (platforms, providers, emulators), launch.ts, filter.ts, gameFactory.ts, detect.ts, duplicates.ts
+src/state/      zustand: library, sessions, savedViews, ratings, freebies, alerts, tasks, secrets, ui
+src/components/ shell/, box/, Cover, GameCard, GameDrawer, LaunchPanel, FilterBar, SavedViews, ...
 src/views/      uma view por tela
-src/platform/   runtime.ts, native.ts (invoke), folders.ts, http.ts, steamApi.ts, dealsApi.ts, epicAccount.ts, probes.ts, updates.ts
+src/platform/   runtime.ts, native.ts (invoke), folders.ts, http.ts, stateStorage.ts, steamApi.ts, dealsApi.ts, epicAccount.ts, probes.ts, updates.ts
 scripts/release/ regras de versão e notas (lib.mjs), plan/stamp/check-title usados pelo CI
-src-tauri/      detect*.rs (bibliotecas locais: Steam, epic, sqlite, registry, ea, battlenet, ubisoft, xbox), account_*.rs (logins), emulators.rs (detecção/execução), emulator_install.rs (gerenciadores de pacote), covers.rs, plugins
+src-tauri/      detect*.rs (bibliotecas locais: Steam, Epic, SQLite, registry, EA, Battle.net, Ubisoft, Xbox), account_*.rs (logins PSN/Epic/Amazon/EA/Battle.net/Ubisoft), emulators.rs, emulator_install.rs, covers.rs, cover_import.rs, state_store.rs, secrets.rs, rom_hash.rs, rom_serial.rs, steam_shortcuts.rs
 ```
 
 ## Decisões de segurança
 
-- **Chaves de API no cofre do sistema:** `src-tauri/src/secrets.rs` expõe `secret_set/get/delete` só para os nomes `steamKey`, `rawgKey` e `sgdbKey` (allow-list), com limite de tamanho e sem caracteres de controle. O `localStorage` guarda apenas o SteamID64 (público) e o interruptor do Steam Reviews.
+- **Chaves de API no cofre do sistema:** `src-tauri/src/secrets.rs` expõe `secret_set/get/delete` só para os nomes `steamKey`, `steamToken`, `rawgKey`, `sgdbKey` e `raKey` (allow-list), com limite de tamanho e sem caracteres de controle. O `localStorage` não recebe chaves de API; guarda identificadores públicos (SteamID64, usuário RA), preferências da interface e, no navegador, o estado dos stores que não usam arquivo.
 - O launch de emulador é um **array de argumentos** (`args: ["-batch", "--", "{rom}"]`), nunca uma string de shell: um caminho como `a & calc.exe` vira um único argv (testes em `launch.test.ts` e `emulators.rs`).
 - `storeId` é validado (`/^[\w.-]+$/`) antes de entrar em URI de loja; o Tauri só abre os esquemas da allow-list.
 - Os comandos nativos validam gerenciador e pacote (`valid_token`) e exigem executável existente em caminho absoluto.
