@@ -148,11 +148,9 @@ fn apply(config: &Path, entries: &[ShortcutIn]) -> Result<(usize, usize), String
     // Only the first export keeps a backup, so it always holds the file from before the app touched it.
     let backup = config.join("shortcuts.vdf.bak");
     if !existing.is_empty() && !backup.exists() {
-        std::fs::write(backup, &existing).map_err(|e| e.to_string())?;
+        crate::atomic_write::write_atomic(&backup, &existing).map_err(|e| e.to_string())?;
     }
-    let tmp = path.with_extension("vdf.part");
-    std::fs::write(&tmp, &bytes).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+    crate::atomic_write::write_atomic(&path, &bytes).map_err(|e| e.to_string())?;
     Ok((added, skipped))
 }
 
@@ -248,5 +246,19 @@ mod tests {
     #[test]
     fn appid_has_the_high_bit_set() {
         assert!(shortcut_appid("/emu/pcsx2", "Okami") < 0);
+    }
+
+    #[test]
+    fn apply_writes_shortcuts_without_leaving_part_files() {
+        let dir = std::env::temp_dir().join(format!("gg-shortcuts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join("emu");
+        std::fs::write(&exe, b"x").unwrap();
+        let input = ShortcutIn { name: "Okami".into(), exe: exe.to_string_lossy().into_owned(), args: vec![] };
+        assert_eq!(apply(&dir, &[input]).unwrap(), (1, 0));
+        assert!(dir.join("shortcuts.vdf").is_file());
+        assert!(std::fs::read_dir(&dir).unwrap().all(|e| !e.unwrap().file_name().to_string_lossy().ends_with(".part")));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

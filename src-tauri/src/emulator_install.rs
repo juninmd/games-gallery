@@ -28,11 +28,24 @@ pub struct InstallOutcome {
 pub struct Running(pub Arc<Mutex<HashMap<String, u32>>>);
 
 fn valid_token(value: &str) -> bool {
+    let first = value.chars().next();
     !value.is_empty()
         && value.len() <= 120
+        && first.is_some_and(|c| c.is_ascii_alphanumeric())
+        && !value.ends_with('/')
+        && !value.contains("//")
         && value
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | '+' | '@' | '/'))
+}
+
+/// Scoop bucket names only; never a shell fragment or option.
+fn valid_bucket(value: &str) -> bool {
+    let first = value.chars().next();
+    !value.is_empty()
+        && value.len() <= 60
+        && first.is_some_and(|c| c.is_ascii_alphanumeric())
+        && value.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
 }
 
 fn manager_exe(manager: &str) -> Result<&'static str, String> {
@@ -115,6 +128,9 @@ fn run_manager(app: &AppHandle, running: &Arc<Mutex<HashMap<String, u32>>>, id: 
         return Err("pacote inválido".into());
     }
     if let Some(bucket) = bucket {
+        if !valid_bucket(bucket) {
+            return Err("bucket inválido".into());
+        }
         if bucket != "main" && !uninstall {
             let mut add = manager_command(manager, &["bucket".into(), "add".into(), bucket.to_string()])?;
             hide_console(&mut add);
@@ -163,21 +179,38 @@ pub async fn emulator_uninstall(app: AppHandle, id: String, manager: String, pac
         .map_err(|e| format!("falha interna: {e}"))?
 }
 
+fn remove_pid(map: &mut HashMap<String, u32>, id: &str, pid: u32) -> bool {
+    if map.get(id) == Some(&pid) {
+        map.remove(id);
+        true
+    } else {
+        false
+    }
+}
+
 #[tauri::command]
 pub fn emulator_cancel(running: tauri::State<Running>, id: String) -> bool {
     let pid = running.0.lock().ok().and_then(|map| map.get(&id).copied());
     let Some(pid) = pid else { return false };
-    #[cfg(windows)]
-    {
-        let mut cmd = Command::new("taskkill");
-        cmd.args(["/PID", &pid.to_string(), "/T", "/F"]);
-        hide_console(&mut cmd);
-        cmd.status().is_ok()
+    let sent = {
+        #[cfg(windows)]
+        {
+            let mut cmd = Command::new("taskkill");
+            cmd.args(["/PID", &pid.to_string(), "/T", "/F"]);
+            hide_console(&mut cmd);
+            cmd.status().map(|s| s.success()).unwrap_or(false)
+        }
+        #[cfg(not(windows))]
+        {
+            Command::new("kill").args(["-TERM", &pid.to_string()]).status().map(|s| s.success()).unwrap_or(false)
+        }
+    };
+    if sent {
+        if let Ok(mut map) = running.0.lock() {
+            remove_pid(&mut map, &id, pid);
+        }
     }
-    #[cfg(not(windows))]
-    {
-        Command::new("kill").args(["-TERM", &pid.to_string()]).status().is_ok()
-    }
+    sent
 }
 
 #[cfg(test)]
@@ -205,10 +238,26 @@ mod tests {
     #[test]
     fn rejects_unknown_managers_and_packages_with_metacharacters() {
         assert!(manager_args("npm", "x", false, false).is_err());
-        for bad in ["a;b", "a&&b", "$(x)", "a|b", "a b", ""] {
+        for bad in ["a;b", "a&&b", "$(x)", "a|b", "a b", "", "-evil", "@evil", "/evil", "extras/", "a//b"] {
             assert!(!valid_token(bad), "{bad}");
         }
         assert!(valid_token("Libretro.RetroArch"));
         assert!(valid_token("extras/dolphin"));
+        for bad in ["", "-evil", "evil; calc.exe", "a b", "a/b", "a$b", ".hidden"] {
+            assert!(!valid_bucket(bad), "{bad}");
+        }
+        assert!(valid_bucket("main"));
+        assert!(valid_bucket("nerd-fonts"));
+    }
+
+    #[test]
+    fn cancel_removes_only_its_own_pid_so_run_manager_reports_cancelled() {
+        let mut map = HashMap::from([("emu".to_string(), 42)]);
+        assert!(!remove_pid(&mut map, "emu", 7));
+        assert_eq!(map.get("emu"), Some(&42));
+        assert!(remove_pid(&mut map, "emu", 42));
+        assert!(map.is_empty());
+        // run_manager's rule: absent from the map after wait = cancelled.
+        assert!(map.remove("emu").is_none());
     }
 }
