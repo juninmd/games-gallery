@@ -7,6 +7,8 @@ import type { Game } from "./types";
 describe("parseArgs", () => {
   it("splits on spaces and keeps quoted spaces in one argument", () => {
     expect(parseArgs('--fullscreen --config "C:/My cfg/a.ini"')).toEqual({ ok: true, args: ["--fullscreen", "--config", "C:/My cfg/a.ini"] });
+    expect(parseArgs('--config="C:/My cfg/a.ini" --title "A B"')).toEqual({ ok: true, args: ["--config=C:/My cfg/a.ini", "--title", "A B"] });
+    expect(parseArgs('pre"fix space"post')).toEqual({ ok: true, args: ["prefix spacepost"] });
     expect(parseArgs("   ")).toEqual({ ok: true, args: [] });
   });
   it("refuses what could smuggle a second command line or overflow", () => {
@@ -18,6 +20,10 @@ describe("parseArgs", () => {
   it("round-trips through the text field", () => {
     const args = ["--config", "C:/My cfg.ini", "-v"];
     expect(parseArgs(formatArgs(args))).toEqual({ ok: true, args });
+    const withEquals = ["--config=C:/My cfg.ini", "-v"];
+    expect(parseArgs(formatArgs(withEquals))).toEqual({ ok: true, args: withEquals });
+    const parsed = parseArgs(formatArgs(withEquals));
+    expect(parsed.ok && sanitizeLaunchArgs(parsed.args)).toEqual(withEquals);
   });
 });
 

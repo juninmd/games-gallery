@@ -50,7 +50,21 @@ export type ParseResult =
 
 /** Only library data: API keys and cached public ratings are deliberately not part of a backup. */
 export function exportBackup(data: BackupData, now = new Date()): string {
-  return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now.toISOString(), ...data }, null, 2);
+  // Whitelist the fields: a caller passing a state object cannot leak keys or caches into the file.
+  const payload = {
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt: now.toISOString(),
+    games: data.games,
+    scans: data.scans,
+    ...(data.providers !== undefined ? { providers: data.providers } : {}),
+    ...(data.emulators !== undefined ? { emulators: data.emulators } : {}),
+    ...(data.priceTargets !== undefined ? { priceTargets: data.priceTargets } : {}),
+    ...(data.sessions !== undefined ? { sessions: data.sessions } : {}),
+    ...(data.savedViews !== undefined ? { savedViews: data.savedViews } : {}),
+    settings: data.settings,
+  };
+  return JSON.stringify(payload, null, 2);
 }
 
 /** Suggested file name, dated by the user's local calendar day (toISOString would use UTC). */
