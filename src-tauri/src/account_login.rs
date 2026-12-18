@@ -124,19 +124,27 @@ pub(crate) fn wait_for(rx: &Receiver<Signal>, mut on_url: impl FnMut(&Url) -> Op
     }
 }
 
+fn append_capped(bytes: &mut Vec<u8>, chunk: &[u8]) -> Result<(), String> {
+    if bytes.len().saturating_add(chunk.len()) > MAX_BODY {
+        return Err("Resposta excede o limite permitido".into());
+    }
+    bytes.extend_from_slice(chunk);
+    Ok(())
+}
+
 pub(crate) async fn get_text(req: reqwest::RequestBuilder) -> Result<String, String> {
-    let res = req.timeout(HTTP_TIMEOUT).send().await.map_err(|e| format!("Falha de rede: {}", e.without_url()))?;
+    let mut res = req.timeout(HTTP_TIMEOUT).send().await.map_err(|e| format!("Falha de rede: {}", e.without_url()))?;
     if !res.status().is_success() {
         return Err(format!("HTTP {}", res.status().as_u16()));
     }
-    if res.content_length().is_some_and(|n| n as usize > MAX_BODY) {
+    if res.content_length().is_some_and(|n| n > MAX_BODY as u64) {
         return Err("Resposta excede o limite permitido".into());
     }
-    let bytes = res.bytes().await.map_err(|e| format!("Falha de rede: {}", e.without_url()))?;
-    if bytes.len() > MAX_BODY {
-        return Err("Resposta excede o limite permitido".into());
+    let mut bytes = Vec::new();
+    while let Some(chunk) = res.chunk().await.map_err(|e| format!("Falha de rede: {}", e.without_url()))? {
+        append_capped(&mut bytes, &chunk)?;
     }
-    String::from_utf8(bytes.to_vec()).map_err(|_| "Resposta inválida".to_string())
+    String::from_utf8(bytes).map_err(|_| "Resposta inválida".to_string())
 }
 
 pub(crate) fn into_blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> impl std::future::Future<Output = Result<T, String>> {
@@ -220,6 +228,16 @@ mod tests {
             assert!(parse_bnet(&bad).is_err());
         }
         assert!(parse_bnet(&json!({"gameAccounts": []})).unwrap().is_empty());
+    }
+
+    #[test]
+    fn caps_streamed_bodies_incrementally_at_max_body() {
+        let mut bytes = Vec::new();
+        append_capped(&mut bytes, &vec![7u8; MAX_BODY - 1]).unwrap();
+        append_capped(&mut bytes, &[7]).unwrap();
+        assert_eq!(bytes.len(), MAX_BODY);
+        assert!(append_capped(&mut bytes, b"x").is_err());
+        assert_eq!(bytes.len(), MAX_BODY);
     }
 
     #[test]

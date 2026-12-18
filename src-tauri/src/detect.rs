@@ -56,20 +56,40 @@ pub(crate) fn size_gb(bytes: u64) -> f64 {
     ((bytes as f64 / 1024f64.powi(3)) * 10.0).round() / 10.0
 }
 
+fn env_path(key: &str) -> Option<PathBuf> {
+    std::env::var_os(key).filter(|v| !v.is_empty()).map(PathBuf::from)
+}
+
 pub(crate) fn home() -> PathBuf {
-    PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default())
+    if cfg!(windows) {
+        env_path("USERPROFILE").or_else(|| env_path("HOME")).unwrap_or_default()
+    } else {
+        env_path("HOME").or_else(|| env_path("USERPROFILE")).unwrap_or_default()
+    }
 }
 
 pub(crate) fn program_data() -> PathBuf {
-    PathBuf::from(std::env::var("ProgramData").unwrap_or_default())
+    if cfg!(windows) {
+        env_path("ProgramData").unwrap_or_else(|| home().join("AppData").join("Local").join("ProgramData"))
+    } else {
+        home().join(".local").join("share")
+    }
 }
 
 pub(crate) fn app_data() -> PathBuf {
-    PathBuf::from(std::env::var("APPDATA").unwrap_or_default())
+    if cfg!(windows) {
+        env_path("APPDATA").unwrap_or_else(|| home().join("AppData").join("Roaming"))
+    } else {
+        env_path("XDG_CONFIG_HOME").unwrap_or_else(|| home().join(".config"))
+    }
 }
 
 pub(crate) fn local_app_data() -> PathBuf {
-    PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default())
+    if cfg!(windows) {
+        env_path("LOCALAPPDATA").unwrap_or_else(|| home().join("AppData").join("Local"))
+    } else {
+        env_path("XDG_DATA_HOME").unwrap_or_else(|| home().join(".local").join("share"))
+    }
 }
 
 // ---------------------------------------------------------------- registry-based launchers
@@ -154,5 +174,22 @@ mod tests {
     fn measures_gigabytes() {
         assert_eq!(size_gb(1024 * 1024 * 1024), 1.0);
         assert_eq!(size_gb(72086954886), 67.1);
+    }
+
+    #[test]
+    fn home_uses_the_platform_home_variable() {
+        let expected = if cfg!(windows) {
+            std::env::var_os("USERPROFILE").filter(|v| !v.is_empty()).or_else(|| std::env::var_os("HOME").filter(|v| !v.is_empty()))
+        } else {
+            std::env::var_os("HOME").filter(|v| !v.is_empty()).or_else(|| std::env::var_os("USERPROFILE").filter(|v| !v.is_empty()))
+        };
+        assert_eq!(home(), expected.map(PathBuf::from).unwrap_or_default());
+        #[cfg(not(windows))]
+        if let Some(home_dir) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
+            assert_eq!(home(), PathBuf::from(home_dir));
+            assert!(home().is_absolute());
+            assert!(app_data().is_absolute());
+            assert!(local_app_data().is_absolute());
+        }
     }
 }
