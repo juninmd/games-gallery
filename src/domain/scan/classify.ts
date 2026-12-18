@@ -26,10 +26,12 @@ export function cleanTitle(baseName: string): string {
     .trim();
 }
 
+const own = <T,>(map: Record<string, T>, key: string): T | undefined => (Object.hasOwn(map, key) ? map[key] : undefined);
+
 const platformFromFolders = (dirs: string[]): string | undefined => {
   // Closest folder wins: ".../psx/Final Fantasy VII/disc.bin" still resolves to psx.
   for (let i = dirs.length - 1; i >= 0; i--) {
-    const hit = FOLDER_ALIAS[foldFolder(dirs[i] ?? "")];
+    const hit = own(FOLDER_ALIAS, foldFolder(dirs[i] ?? ""));
     if (hit) return hit;
   }
   return undefined;
@@ -48,7 +50,7 @@ function classifyRomKnownCuePresence(path: string, siblings: string[], cueOrGdiP
   const ext = extOf(file);
   if (!ext) return null;
   const baseName = file.slice(0, file.length - ext.length - 1);
-  const unique = UNIQUE_EXT[ext];
+  const unique = own(UNIQUE_EXT, ext);
   if (!unique && !AMBIGUOUS_EXT.has(ext)) return null;
 
   if (ext === "bin" && (cueOrGdiPresent ?? siblings.some((s) => extOf(s) === "cue" || extOf(s) === "gdi"))) return { skip: "companion" };

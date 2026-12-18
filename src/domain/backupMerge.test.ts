@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BackupData } from "./backup";
+import { MAX_SCANS, type BackupData } from "./backup";
 import { diffBackup, mergeBackup } from "./backupMerge";
 import type { PlaySession } from "./sessions";
 import type { Game } from "./types";
@@ -57,5 +57,14 @@ describe("mergeBackup", () => {
     );
     expect(Object.keys(merged.priceTargets ?? {}).sort()).toEqual(["x", "y"]);
     expect(merged.settings).toEqual({ romsDir: "D:/b", emulatorsDir: "C:/e" });
+  });
+
+  it("joins scans by recency and keeps incoming ones when the current list is at the cap", () => {
+    const scan = (id: string, day: number) => ({ id, kind: "roms" as const, name: id, at: new Date(Date.UTC(2026, 0, day)).toISOString(), added: 0, linked: 0 });
+    const current = Array.from({ length: MAX_SCANS }, (_, i) => scan(`c${i}`, i + 1));
+    const merged = mergeBackup({ ...data([]), scans: current }, { ...data([]), scans: [scan("new", 100)] });
+    expect(merged.scans).toHaveLength(MAX_SCANS);
+    expect(merged.scans[0]?.id).toBe("new");
+    expect(merged.scans.some((s) => s.id === "c0")).toBe(false);
   });
 });

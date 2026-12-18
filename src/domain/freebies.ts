@@ -174,7 +174,9 @@ const MONTHLY = /^PlayStation Plus Monthly Games for ([A-Za-z]+)\s*[:–—-]\s*
  */
 export function splitGames(list: string): string[] {
   if (!list.includes(",")) return list.split(/\s+and\s+/);
-  return list.split(/,\s+(?:and\s+)?/);
+  const parts = list.split(/,\s+/).map((part) => part.trim()).filter(Boolean);
+  const last = (parts.pop() ?? "").replace(/^and\s+/i, "");
+  return [...parts, ...last.split(/\s+and\s+/)].filter(Boolean);
 }
 
 /** Newest monthly-games announcement in a feed page, or null. Game names are split from the post title. */

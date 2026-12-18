@@ -17,6 +17,13 @@ describe("parseSearchWord", () => {
     expect(parseSearchWord("#", EMPTY_FILTER)).toBeNull();
   });
 
+  it("never resolves prototype names as filters", () => {
+    for (const word of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+      expect(parseSearchWord(word, EMPTY_FILTER), word).toBeNull();
+      expect(absorbTokens(`${word} `, EMPTY_FILTER), word).toEqual({ patch: {}, rest: `${word} ` });
+    }
+  });
+
   it("does not add the same store twice", () => {
     expect(parseSearchWord("gog", { ...EMPTY_FILTER, providerIds: ["gog"] })).toEqual({});
   });
