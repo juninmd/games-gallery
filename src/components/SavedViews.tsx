@@ -1,8 +1,8 @@
 import { Button, TextField } from "@juninmd/sonido";
 import { Bookmark, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { groupGames } from "../domain/duplicates";
-import { gameMatcher, hasActiveFilter } from "../domain/filter";
+import { countMatchingGroups, groupGames } from "../domain/duplicates";
+import { hasActiveFilter } from "../domain/filter";
 import { filterFromSearch } from "../domain/filterUrl";
 import { MAX_VIEW_NAME } from "../domain/savedViews";
 import { useLibrary } from "../state/library";
@@ -21,8 +21,9 @@ export function SavedViews() {
   const counts = useMemo(() => {
     const groups = groupGames(games);
     return new Map(views.map((v) => {
-      const match = gameMatcher(filterFromSearch(v.search, VIEWS).filter);
-      return [v.id, groups.filter((g) => match(g.primary)).length];
+      const { view, filter: saved } = filterFromSearch(v.search, VIEWS);
+      const scoped = view === "installed" ? { ...saved, installedOnly: true } : saved;
+      return [v.id, countMatchingGroups(groups, scoped)];
     }));
   }, [views, games]);
 

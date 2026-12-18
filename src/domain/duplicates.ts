@@ -70,12 +70,21 @@ export function filterGameGroups(games: Game[], f: GameFilter): GameGroup[] {
   const matches = gameMatcher(f);
   const compare = compareGames(f.sort);
   return groupGames(games)
-    .filter((group) => !f.multiStoreOnly || group.members.length > 1)
+    .filter((group) => groupMatches(group, f, matches))
     .flatMap((group): GameGroup[] => {
       const passing = group.members.filter(matches);
       return passing.length ? [{ primary: pickPrimary(passing), members: group.members }] : [];
     })
     .sort(f.sort === "playtime" ? (a, b) => hours(b) - hours(a) : (a, b) => compare(a.primary, b.primary));
+}
+
+const groupMatches = (group: GameGroup, f: GameFilter, matches: (g: Game) => boolean) =>
+  (!f.multiStoreOnly || group.members.length > 1) && group.members.some(matches);
+
+/** Number of groups a filter would show, without sorting or inventing a primary copy. */
+export function countMatchingGroups(groups: GameGroup[], f: GameFilter): number {
+  const matches = gameMatcher(f);
+  return groups.filter((group) => groupMatches(group, f, matches)).length;
 }
 
 export interface GroupStats {
@@ -113,7 +122,10 @@ const SHARED_FIELDS = ["status", "rating", "notes", "tags", "hoursToBeat"] as co
 export function applyShared(games: Game[], id: string, patch: Partial<Game>): Game[] {
   const next = games.map((g) => (g.id === id ? { ...g, ...patch } : g));
   const target = games.find((g) => g.id === id);
-  if (!target?.owned || patch.status === "wishlist") return next;
+  if (!target) return next;
+  // A wishlist copy can never stay installed or lent out, whatever fields the caller passed.
+  if (patch.status === "wishlist") return next.map((g) => (g.id === id ? { ...g, owned: false, installed: false, loan: undefined } : g));
+  if (!target.owned) return next;
   const shared = Object.fromEntries(SHARED_FIELDS.filter((k) => k in patch).map((k) => [k, patch[k]]));
   if (!Object.keys(shared).length) return next;
   const group = groupGames(games).find((x) => x.members.some((m) => m.id === id));
