@@ -68,10 +68,12 @@ export function mergeBackup(current: BackupData, incoming: BackupData): BackupDa
   const sessionMap = new Map<string, PlaySession>();
   for (const s of [...(current.sessions ?? []), ...(incoming.sessions ?? [])]) if (!sessionMap.has(sessionKey(s))) sessionMap.set(sessionKey(s), s);
   const sessions = [...sessionMap.values()].sort((a, b) => b.start.localeCompare(a.start)).slice(0, MAX_SESSIONS);
-  const scanIds = new Set(current.scans.map((s) => s.id));
+  const scansById = new Map<string, BackupData["scans"][number]>();
+  for (const s of [...current.scans, ...incoming.scans]) if (!scansById.has(s.id)) scansById.set(s.id, s);
+  const scans = [...scansById.values()].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_SCANS);
   return {
     games,
-    scans: [...current.scans, ...incoming.scans.filter((s) => !scanIds.has(s.id))].slice(0, MAX_SCANS),
+    scans,
     providers: { ...current.providers, ...incoming.providers },
     emulators: { ...current.emulators, ...incoming.emulators },
     priceTargets: { ...current.priceTargets, ...incoming.priceTargets },

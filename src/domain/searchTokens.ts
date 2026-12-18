@@ -46,8 +46,11 @@ const PROVIDER_ALIASES: Record<string, string> = {
   fisico: "physical", fisica: "physical", rom: "roms", iso: "roms", isos: "roms",
 };
 
+const own = <T,>(map: Record<string, T>, key: string): T | undefined => (Object.hasOwn(map, key) ? map[key] : undefined);
+
 function providerFor(word: string): string | undefined {
-  if (PROVIDER_ALIASES[word]) return PROVIDER_ALIASES[word];
+  const alias = own(PROVIDER_ALIASES, word);
+  if (alias) return alias;
   return PROVIDERS.find((p) => p.id === word || fold(p.name) === word)?.id;
 }
 
@@ -66,9 +69,9 @@ export function parseSearchWord(raw: string, current: GameFilter): Partial<GameF
   if (!word) return null;
   const platform = platformFor(word);
   if (platform) return { platformId: platform };
-  const status = STATUS_WORDS[word];
+  const status = own(STATUS_WORDS, word);
   if (status) return { status };
-  const flag = FLAG_WORDS[word];
+  const flag = own(FLAG_WORDS, word);
   if (flag) return { [flag]: true };
   const provider = providerFor(word);
   if (provider) return current.providerIds.includes(provider) ? {} : { providerIds: [...current.providerIds, provider] };

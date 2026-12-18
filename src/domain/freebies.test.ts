@@ -135,9 +135,10 @@ describe("splitGames", () => {
   it("never splits a game name that contains 'and'", () => {
     expect(splitGames("Dungeons and Dragons: Dark Alliance, Foo")).toEqual(["Dungeons and Dragons: Dark Alliance", "Foo"]);
   });
-  it("splits the two-game form 'A and B' and the Oxford form", () => {
+  it("splits the two-game form 'A and B' and the Oxford and plain-comma forms", () => {
     expect(splitGames("Alpha and Beta")).toEqual(["Alpha", "Beta"]);
     expect(splitGames("A, B, and C")).toEqual(["A", "B", "C"]);
+    expect(splitGames("A, B and C")).toEqual(["A", "B", "C"]);
   });
 });
 

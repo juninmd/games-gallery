@@ -45,6 +45,12 @@ describe("filter URL", () => {
     expect(view).toBeNull();
     expect(filter).toEqual({ ...EMPTY_FILTER, providerIds: ["a", "b"] });
   });
+
+  it("deduplicates repeated stores before applying the store cap", () => {
+    const repeated = Array(30).fill("a").join(",");
+    const { filter } = filterFromSearch(`?store=${repeated},gog`, VIEWS);
+    expect(filter.providerIds).toEqual(["a", "gog"]);
+  });
 });
 
 describe("facetsBy", () => {

@@ -59,6 +59,10 @@ describe("classifyRom", () => {
     expect(classifyRom("roms/psx/readme.txt")).toBeNull();
     expect(classifyRom("roms/psx/noext")).toBeNull();
   });
+  it("does not resolve prototype names as extensions or folders", () => {
+    expect(classifyRom("roms/game.constructor")).toBeNull();
+    expect(classifyRom("roms/constructor/game.iso")).toEqual({ skip: "ambiguous" });
+  });
   it("drops .bin tracks that belong to a cue sheet", () => {
     expect(classifyRom("roms/psx/A.bin", ["A.cue", "A.bin"])).toEqual({ skip: "companion" });
   });
