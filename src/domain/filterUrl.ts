@@ -29,11 +29,11 @@ export function filterFromSearch<V extends string>(search: string, views: readon
   const view = views.find((v) => v === p.get("view")) ?? null;
   const status = STATUS_ORDER.find((s) => s === p.get("status")) ?? null;
   const sort = SORT_KEYS.find((s) => s === p.get("sort")) ?? EMPTY_FILTER.sort;
-  const stores = (text(p.get("store")) ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, MAX_STORES);
+  const stores = [...new Set((text(p.get("store")) ?? "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX_STORES);
   const filter: GameFilter = {
     ...EMPTY_FILTER,
     query: text(p.get("q")) ?? "",
-    providerIds: [...new Set(stores)],
+    providerIds: stores,
     platformId: text(p.get("platform")),
     status,
     tag: text(p.get("tag")),
