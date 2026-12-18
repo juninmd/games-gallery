@@ -34,8 +34,10 @@ describe("backup round trip", () => {
     expect(parseBackup(wrap({ games: [game({ title: "T".repeat(301) })] })).ok).toBe(false);
   });
   it("never writes API keys or ratings cache", () => {
-    const text = exportBackup({ ...data(), rawgKey: "SECRET", entries: {} } as BackupData);
-    // Callers pass only library fields; extra ones would still be dropped on import.
+    const text = exportBackup({ ...data(), rawgKey: "SECRET", entries: { secret: { score: 1 } } } as unknown as BackupData);
+    expect(text).not.toContain("SECRET");
+    expect(text).not.toContain("entries");
+    expect(JSON.parse(text)).not.toHaveProperty("rawgKey");
     const r = parseBackup(text);
     expect(r.ok && Object.keys(r.data).sort()).toEqual(["emulators", "games", "providers", "scans", "settings"]);
   });

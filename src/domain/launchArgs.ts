@@ -6,11 +6,24 @@ const CONTROL = /[\u0000-\u001f\u007f]/;
 
 export type ParsedArgs = { ok: true; args: string[] } | { ok: false; error: string };
 
-/** Splits on spaces; double quotes keep spaces inside one argument (`--config "C:/My cfg.ini"`). */
+/** Splits on spaces; double quotes keep spaces inside one argument (`--config "C:/My cfg.ini"`, `--opt="a b"`). */
 export function parseArgs(text: string): ParsedArgs {
   if (CONTROL.test(text)) return { ok: false, error: "Sem quebras de linha ou caracteres de controle." };
-  if ((text.match(/"/g)?.length ?? 0) % 2) return { ok: false, error: "Feche as aspas." };
-  const args = [...text.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]!).filter((a) => a.length > 0);
+  const args: string[] = [];
+  let current = "";
+  let quoted = false;
+  for (const char of text) {
+    if (char === '"') {
+      quoted = !quoted;
+    } else if (!quoted && /\s/.test(char)) {
+      if (current) args.push(current);
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  if (quoted) return { ok: false, error: "Feche as aspas." };
+  if (current) args.push(current);
   if (args.length > MAX_EXTRA_ARGS) return { ok: false, error: `No máximo ${MAX_EXTRA_ARGS} argumentos.` };
   if (args.some((a) => a.length > MAX_ARG_LENGTH)) return { ok: false, error: `Cada argumento tem no máximo ${MAX_ARG_LENGTH} caracteres.` };
   return { ok: true, args };
