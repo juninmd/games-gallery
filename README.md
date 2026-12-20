@@ -73,7 +73,7 @@ Página imersiva (abre por cima da tela, com a capa vindo do card) com hero cine
 
 ## Executáveis (Tauri 2)
 
-O workflow `release` (`.github/workflows/release.yml`) gera os instaladores em Windows (NSIS `.exe` e `.msi`), macOS (`.dmg`, Apple Silicon e Intel) e Linux (`.deb`, `.rpm`, `.AppImage`). Em PRs que mexem no empacotamento e em execuções manuais os bundles saem como artifacts; as releases de verdade são publicadas pelo `auto-release` (próxima seção).
+O workflow `release` (`.github/workflows/release.yml`) gera os instaladores em Windows (NSIS `.exe` e `.msi`), macOS (`.dmg`, Apple Silicon e Intel) e Linux (`.deb`, `.rpm`, `.AppImage`). Em execuções manuais (`workflow_dispatch`) e pushes de tag `v*` os bundles saem como artifacts; as releases de verdade são publicadas pelo `auto-release` (próxima seção). O empacotamento não roda em PRs nem em pushes de branch.
 
 ```bash
 pnpm tauri build               # bundles do seu sistema em src-tauri/target/release/bundle
@@ -82,7 +82,7 @@ pnpm tauri build --bundles deb # exemplo: só um formato
 
 ## Releases e atualização automática
 
-**Versão pelos commits.** A cada push na `main`, o workflow `auto-release` (`.github/workflows/auto-release.yml`) lê os [Conventional Commits](https://www.conventionalcommits.org/pt-br/) desde a última tag `v*`, calcula a próxima versão, gera as notas, compila os instaladores e publica a release no GitHub (a tag nasce junto). Nada é commitado de volta na `main`: a tag é a versão, e o número é gravado só no checkout do build (`scripts/release/stamp.mjs`).
+**Versão pelos commits.** Em uma execução manual em **Actions → auto-release → Run workflow**, o workflow `auto-release` (`.github/workflows/auto-release.yml`) lê os [Conventional Commits](https://www.conventionalcommits.org/pt-br/) desde a última tag `v*`, calcula a próxima versão, gera as notas, compila os instaladores e publica a release no GitHub (a tag nasce junto). Nada é commitado de volta na `main`: a tag é a versão, e o número é gravado só no checkout do build (`scripts/release/stamp.mjs`).
 
 | Commit | Efeito |
 | --- | --- |
@@ -92,7 +92,7 @@ pnpm tauri build --bundles deb # exemplo: só um formato
 | `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` | não publica nada |
 
 - O título do PR vira a mensagem do squash merge, então o workflow `semantic-pr` confere que ele segue o padrão (`feat(library): modo Caixas`). Para não publicar um commit, escreva `[skip release]` na mensagem.
-- A primeira execução publica a versão do `package.json` (`0.1.0`). Em **Actions → auto-release → Run workflow** dá para forçar uma versão (`1.2.0`) ou publicar sem assinatura (`allow-unsigned`).
+- A primeira execução publica a versão do `package.json` (`0.1.0`). Em **Actions → auto-release → Run workflow** dá para forçar uma versão (`1.2.0`) ou publicar sem assinatura (`allow-unsigned`). Releases não rodam automaticamente a cada push para evitar builds macOS/Windows caros; use o dispatch manual (ou uma tag `v*` para gerar apenas os artifacts de build).
 - A release só é publicada depois que todos os instaladores estão anexados; antes disso ela fica em rascunho.
 
 **Atualização dentro do app.** Em **Ajustes → Atualizações** o app compara a versão instalada com a última release do GitHub (`api.github.com/repos/juninmd/games-gallery/releases/latest`, só releases estáveis `vX.Y.Z` deste repositório), mostra as notas e:

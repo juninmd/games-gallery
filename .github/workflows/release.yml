@@ -1,10 +1,12 @@
 name: release
 
 # Builds the Tauri 2 installers (Windows, macOS, Linux).
-# - Called by auto-release.yml with a draft release id: stamps the release version into the checkout,
-#   builds, and attaches the installers to that release. With the signing key configured it also attaches
-#   the signed updater artifacts and latest.json, which is what installed apps update from.
-# - Manual runs and PRs touching the packaging only upload the bundles as workflow artifacts.
+# - Called by auto-release.yml (manual dispatch) with a draft release id: stamps the release version
+#   into the checkout, builds, and attaches the installers to that release. With the signing key
+#   configured it also attaches the signed updater artifacts and latest.json, which is what installed
+#   apps update from.
+# - Manual runs and version tag pushes (v*) only upload the bundles as workflow artifacts, keeping
+#   expensive macOS/Windows packaging off pull requests and branch pushes.
 on:
   workflow_call:
     inputs:
@@ -17,20 +19,17 @@ on:
         required: true
         type: string
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "src-tauri/**"
-      - ".github/workflows/release.yml"
-      - "package.json"
-      - "pnpm-lock.yaml"
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: read
 
 concurrency:
   group: release-${{ github.ref }}-${{ inputs.release-id }}
-  # A release build is never cancelled by a newer push: auto-release.yml queues runs instead.
-  cancel-in-progress: ${{ inputs.release-id == '' }}
+  # A release build is never cancelled by a newer push or tag: manual runs can cancel their own duplicates.
+  cancel-in-progress: ${{ inputs.release-id == '' && github.event_name == 'workflow_dispatch' }}
 
 jobs:
   bundle:

@@ -4,10 +4,14 @@ name: semantic-pr
 # next version, so it has to be a Conventional Commit: `feat(library): modo Caixas`.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, reopened]
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   title:

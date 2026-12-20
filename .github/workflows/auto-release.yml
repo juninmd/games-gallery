@@ -1,13 +1,11 @@
 name: auto-release
 
-# Every push to main: read the Conventional Commits since the last v* tag, compute the next version,
+# Manual releases: read the Conventional Commits since the last v* tag, compute the next version,
 # build the installers and publish a GitHub release. Installed apps look at that release to update.
 #   feat -> minor | fix, perf, revert -> patch | breaking change -> major (minor while the app is 0.x)
 # Nothing is committed back to main: the git tag is the version, and the version is stamped into the
 # build checkout only (scripts/release/stamp.mjs). The first run publishes the version in package.json.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       version:
@@ -23,7 +21,7 @@ on:
 permissions:
   contents: read
 
-# Releases are queued, never cancelled, so two merges cannot publish the same version.
+# Releases are queued, never cancelled, so two dispatches cannot publish the same version.
 concurrency:
   group: auto-release
   cancel-in-progress: false
