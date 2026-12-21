@@ -37,6 +37,12 @@ describe("filterGames", () => {
     expect(filterGames(games, { ...EMPTY_FILTER, query: "go" })).toHaveLength(0); // two letters stay a title search
   });
 
+  it("finds games by a platform's short name typed as plain text, as the search placeholder suggests", () => {
+    expect(filterGames(games, { ...EMPTY_FILTER, query: "ps1" }).map((g) => g.title)).toEqual(["Final Fantasy VII"]);
+    expect(filterGames(games, { ...EMPTY_FILTER, query: "PlayStation" }).map((g) => g.title)).toEqual(["Final Fantasy VII"]);
+    expect(filterGames(games, { ...EMPTY_FILTER, query: "play" })).toHaveLength(0); // a platform name prefix stays a title search
+  });
+
   it("combines provider, platform and installed filters with AND", () => {
     const r = filterGames(games, { ...EMPTY_FILTER, providerIds: ["steam", "gog"], installedOnly: true });
     expect(r.map((g) => g.title)).toEqual(["Pokémon Showdown"]);

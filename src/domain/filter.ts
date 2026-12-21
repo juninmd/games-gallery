@@ -1,4 +1,5 @@
 import { hasTag } from "./collection";
+import { PLATFORM_BY_ID } from "./platforms";
 import { PROVIDER_BY_ID } from "./providers";
 import type { Game, PlayStatus } from "./types";
 
@@ -46,14 +47,19 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
 /** Compile a shared title and genre matcher once per query. */
 export function createGameQueryMatcher(query: string): (game: Game) => boolean {
   const q = fold(query.trim());
-  // From three letters on, a query that starts a store name also finds that store's games ("epic", "gog").
+  // From three letters on, a query that starts a store name also finds that store's games ("epic", "gog");
+  // a query that is exactly a platform's short name finds that platform's games ("ps2", "snes").
   const byStore = q.length >= 3;
+  const byPlatform = (id: string) => {
+    const platform = PLATFORM_BY_ID[id];
+    return !!platform && (fold(platform.short) === q || fold(platform.name) === q);
+  };
   return (game) =>
     !q ||
     fold(game.title).includes(q) ||
     (game.tags ?? []).some((tag) => fold(tag).includes(q)) ||
     game.genres.some((genre) => fold(genre).includes(q)) ||
-    (byStore && fold(PROVIDER_BY_ID[game.providerId]?.name ?? "").startsWith(q));
+    (byStore && (fold(PROVIDER_BY_ID[game.providerId]?.name ?? "").startsWith(q) || byPlatform(game.platformId)));
 }
 
 // localeCompare with options builds a collator on every call: ~40x slower when sorting thousands of titles.
