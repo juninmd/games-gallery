@@ -3,8 +3,7 @@ import { ExternalLink, Tag } from "lucide-react";
 import { useState } from "react";
 import type { DealInsight } from "../domain/dealInsights";
 import { endingSoon, formatMoney } from "../domain/deals";
-import { openExternal } from "../platform/runtime";
-import { useUi } from "../state/ui";
+import { openLink } from "../state/links";
 import { PriceAlertControl } from "./PriceAlertControl";
 import { storeShort } from "./StoreChips";
 
@@ -28,17 +27,10 @@ export interface DealCardProps {
 
 /** One priced entry (store deal or wishlist item). Buying always happens on the store itself. */
 export function DealCard(p: DealCardProps) {
-  const toast = useUi((s) => s.toast);
   const [broken, setBroken] = useState(false);
   const onSale = p.finalCents !== undefined && p.discountPercent > 0 && p.finalCents < p.originalCents;
 
-  const open = async () => {
-    try {
-      if (!(await openExternal(p.url))) toast("Link bloqueado: endereço fora da lista permitida");
-    } catch (e) {
-      toast(`Não foi possível abrir: ${String(e)}`);
-    }
-  };
+  const open = () => openLink(p.url);
 
   return (
     <article className="freebie">

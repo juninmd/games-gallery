@@ -2,10 +2,9 @@ import { Button, TextField } from "@juninmd/sonido";
 import { Download, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { extractNpsso } from "../domain/psnAccount";
-import { openExternal } from "../platform/runtime";
+import { openLink } from "../state/links";
 import { useLibrary } from "../state/library";
 import { useTasks } from "../state/tasks";
-import { useUi } from "../state/ui";
 
 const LOGIN_URL = "https://www.playstation.com/";
 const NPSSO_URL = "https://ca.account.sony.com/api/v1/ssocookie";
@@ -16,18 +15,11 @@ const NPSSO_URL = "https://ca.account.sony.com/api/v1/ssocookie";
  */
 export function PsnAccountSettings() {
   const sync = useLibrary((s) => s.syncPsnAccount);
-  const toast = useUi((s) => s.toast);
   const busy = useTasks((s) => !!s.tasks["sync:psn-account"]);
   const [input, setInput] = useState("");
   const npsso = extractNpsso(input);
 
-  const open = async (url: string) => {
-    try {
-      if (!(await openExternal(url))) toast("Link bloqueado: endereço fora da lista permitida");
-    } catch (e) {
-      toast(`Não foi possível abrir: ${String(e)}`);
-    }
-  };
+  const open = (url: string) => openLink(url);
 
   return (
     <section className="panel narrow">

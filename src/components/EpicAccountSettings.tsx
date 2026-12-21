@@ -3,10 +3,9 @@ import { ExternalLink, Download } from "lucide-react";
 import { useState } from "react";
 import { extractAuthCode } from "../domain/epicAccount";
 import { EPIC_LOGIN_URL } from "../platform/epicAccount";
-import { openExternal } from "../platform/runtime";
+import { openLink } from "../state/links";
 import { useLibrary } from "../state/library";
 import { useTasks } from "../state/tasks";
-import { useUi } from "../state/ui";
 
 /**
  * Epic keeps the purchased library on its servers, not on disk. The login happens on Epic's own
@@ -14,18 +13,11 @@ import { useUi } from "../state/ui";
  */
 export function EpicAccountSettings() {
   const sync = useLibrary((s) => s.syncEpicAccount);
-  const toast = useUi((s) => s.toast);
   const busy = useTasks((s) => !!s.tasks["sync:epic-account"]);
   const [input, setInput] = useState("");
   const code = extractAuthCode(input);
 
-  const login = async () => {
-    try {
-      if (!(await openExternal(EPIC_LOGIN_URL))) toast("Link bloqueado: endereço fora da lista permitida");
-    } catch (e) {
-      toast(`Não foi possível abrir: ${String(e)}`);
-    }
-  };
+  const login = () => openLink(EPIC_LOGIN_URL);
 
   return (
     <section className="panel narrow">
