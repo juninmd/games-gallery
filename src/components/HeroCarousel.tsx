@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "motion/react";
 import { Dices, Info, Pause, Play, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { pickBacklog, totalHours, type GameGroup } from "../domain/duplicates";
 import { PLATFORM_BY_ID } from "../domain/platforms";
 import type { Game } from "../domain/types";
@@ -109,7 +109,7 @@ export function HeroCarousel({ slides, groups }: { slides: GameGroup[]; groups: 
           <h2 className="hero-title">
             {game.title.split(" ").map((word, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: words of a static title; repeated words need the index.
-              <span key={`${word}-${i}`} style={{ animationDelay: `${i * 70}ms` }}>{word} </span>
+              <Fragment key={`${word}-${i}`}>{i > 0 && " "}<span style={{ animationDelay: `${i * 70}ms` }}>{word}</span></Fragment>
             ))}
           </h2>
           <p className="hero-meta">
