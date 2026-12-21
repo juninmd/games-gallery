@@ -4,6 +4,7 @@ import { ConsoleSheet } from "../components/ConsoleSheet";
 import { CONSOLE_SHEETS } from "../domain/consoleCatalog";
 import { FAMILY_LABEL, PLATFORMS } from "../domain/platforms";
 import { NO_EMULATOR_NOTE, emulatorsFor } from "../domain/emulators";
+import { plural } from "../domain/plural";
 import { useLibrary } from "../state/library";
 import { useUi } from "../state/ui";
 
@@ -28,6 +29,7 @@ export function PlatformsView() {
           <div className="cards">
             {PLATFORMS.filter((p) => p.family === fam).map((p) => {
               const mine = games.filter((g) => g.platformId === p.id);
+              const installedCount = mine.filter((g) => g.installed).length;
               const emus = emulatorsFor(p.id);
               const ready = emus.some((e) => emulators[e.id]);
               const sheet = CONSOLE_SHEETS[p.id];
@@ -35,7 +37,7 @@ export function PlatformsView() {
                 <button type="button" key={p.id} className="pcard" style={{ "--c": p.color } as React.CSSProperties} onClick={() => (sheet ? setOpen(p.id) : go("library", { platformId: p.id }))}>
                   {sheet && <img className="pcard-photo" src={sheet.photo} alt="" loading="lazy" decoding="async" />}
                   <div className="pcard-top"><strong>{p.name}</strong><span>{p.year}</span></div>
-                  <div className="pcard-count"><b>{mine.length}</b> jogos · {mine.filter((g) => g.installed).length} instalados</div>
+                  <div className="pcard-count"><b>{mine.length}</b> {mine.length === 1 ? "jogo" : "jogos"} · {plural(installedCount, "instalado", "instalados")}</div>
                   {p.id === "pc" ? (
                     <Badge tone="success">Nativo</Badge>
                   ) : emus.length ? (

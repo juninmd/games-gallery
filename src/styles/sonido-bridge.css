@@ -1,4 +1,4 @@
-/* App-specific placement of Sonido components. Unlayered, like sonido.css, so these win over it. */
+/* App-specific placement of Sonido components. Unlayered, so these win over Sonido's layers. */
 .app-ambient { z-index: -1; }
 .main-rail { position: fixed; inset: var(--titlebar-h) auto 0 0; z-index: 45; overflow-y: auto; }
 .bx-acts [aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--color-aurora); }
@@ -18,9 +18,15 @@
   .game-drawer .sn-dialog__panel { border-radius: 0; }
 }
 
+/* Nine 44px dock items need ~500px: on narrower phones the dock scrolls instead of clipping Central. */
+.sn-dock { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+
 /* Compact toolbar select: the label is announced, not shown. */
 .bar-select .sn-field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Compact inline fields sized to their content. */
 .hours-field, .price-field { width: 6.5rem; }
 .beat-field { max-width: 12rem; }
+
+/* Platform cards: the status badge hugs its text at the bottom instead of stretching across the grid cell. */
+.pcard > .sn-badge { justify-self: start; align-self: end; max-width: 100%; }

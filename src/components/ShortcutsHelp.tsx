@@ -6,7 +6,7 @@ const mod = typeof navigator !== "undefined" && /mac/i.test(navigator.platform) 
 const SHORTCUTS: [string[], string][] = [
   [[mod, "K"], "Abrir a paleta: telas, ações e jogos"],
   [["/"], "Ir para a busca inteligente"],
-  [["1", "…", "8"], "Trocar de tela pelo dock"],
+  [["1", "…", "9"], "Trocar de tela pelo dock"],
   [["G"], "Alternar Trilhos, Grade, Compacta, Lista e Caixas"],
   [["⌫"], "Na busca vazia, desfazer o último filtro"],
   [["?"], "Mostrar esta ajuda"],

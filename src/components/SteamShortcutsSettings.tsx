@@ -1,6 +1,7 @@
 import { Button } from "@juninmd/sonido";
 import { Gamepad2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { plural } from "../domain/plural";
 import { shortcutEntries } from "../domain/steamShortcuts";
 import { steamAddShortcuts } from "../platform/native";
 import { isTauri } from "../platform/runtime";
@@ -21,7 +22,7 @@ export function SteamShortcutsSettings() {
     setBusy(true);
     try {
       const { added, skipped, files } = await steamAddShortcuts(entries);
-      toast(`${added} atalhos adicionados${skipped ? `, ${skipped} já existiam` : ""} em ${files.length} conta(s) da Steam. Abra a Steam para vê-los.`);
+      toast(`${added} atalhos adicionados${skipped ? `, ${skipped} já existiam` : ""} em ${plural(files.length, "conta", "contas")} da Steam. Abra a Steam para vê-los.`);
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e));
     } finally {
@@ -39,7 +40,7 @@ export function SteamShortcutsSettings() {
       </p>
       <div className="actions">
         <Button variant="secondary" disabled={!native || busy || entries.length === 0} onClick={() => void run()} title={native ? undefined : "Só no app instalado"}>
-          <Gamepad2 size={14} aria-hidden /> Adicionar {entries.length} jogo(s) à Steam
+          <Gamepad2 size={14} aria-hidden /> Adicionar {plural(entries.length, "jogo", "jogos")} à Steam
         </Button>
       </div>
     </section>

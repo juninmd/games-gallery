@@ -56,7 +56,7 @@ export function StoresPanel({ game }: { game: Game }) {
               >
                 <i className="size-3 shrink-0 rounded-full" style={{ background: p?.color ?? "#777" }} aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold text-mist">{p?.name ?? m.providerId}</span>
-                {m.playtimeH > 0 && <span className="text-xs tabular-nums text-fog">{m.playtimeH} h</span>}
+                {m.playtimeH > 0 && <span className="text-xs tabular-nums text-fog">{m.playtimeH.toLocaleString("pt-BR")} h</span>}
                 <span className={`inline-flex items-center gap-1 text-xs font-semibold ${st.tone}`}>{st.icon}{st.label}</span>
               </button>
               {!current && (

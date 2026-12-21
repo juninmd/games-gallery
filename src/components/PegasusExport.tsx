@@ -2,6 +2,7 @@ import { Button } from "@juninmd/sonido";
 import { FileOutput } from "lucide-react";
 import { useMemo } from "react";
 import { buildPegasusMetadata } from "../domain/pegasus";
+import { plural } from "../domain/plural";
 import { saveFiles } from "../platform/exportFiles";
 import { useLibrary } from "../state/library";
 import { useUi } from "../state/ui";
@@ -32,7 +33,7 @@ export function PegasusExport() {
         caminho completo, ano, gênero e sua nota. Salve numa pasta e adicione essa pasta em Configurações → Diretórios de jogos do Pegasus.
       </p>
       <div className="actions">
-        <Button variant="secondary" disabled={!count} onClick={() => void run()}><FileOutput size={14} aria-hidden /> Exportar {count} jogo(s)</Button>
+        <Button variant="secondary" disabled={!count} onClick={() => void run()}><FileOutput size={14} aria-hidden /> Exportar {plural(count, "jogo", "jogos")}</Button>
       </div>
     </section>
   );

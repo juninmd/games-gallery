@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { EMPTY_FILTER, type GameFilter } from "../domain/filter";
+import { filterFromSearch } from "../domain/filterUrl";
 
 export const VIEWS = ["library", "installed", "board", "platforms", "providers", "freebies", "deals", "connections", "folders", "emulators", "stats", "trophies", "settings"] as const;
 export type View = (typeof VIEWS)[number];
@@ -17,6 +18,10 @@ export type Theme = "dark" | "light";
 /** How the library lays out games: themed rails, a grid (two sizes), a table-like list or 3D boxes. */
 export type Density = "rails" | "comfortable" | "compact" | "list" | "boxes";
 export const DENSITIES: readonly Density[] = ["rails", "comfortable", "compact", "list", "boxes"];
+/** The screen in the URL, known before the first render: a deep link or reload is not a navigation that moves focus. */
+const initialView = (): View => {
+  try { return filterFromSearch(window.location.search, VIEWS).view ?? "library"; } catch { return "library"; }
+};
 const readDensity = (): Density => {
   try {
     const stored = localStorage.getItem(DENSITY_KEY);
@@ -58,7 +63,7 @@ interface UiState {
 let toastSeq = 0;
 
 export const useUi = create<UiState>((set) => ({
-  view: "library",
+  view: initialView(),
   density: readDensity(),
   tvMode: (() => { try { return localStorage.getItem(TV_KEY) === "1"; } catch { return false; } })(),
   setTvMode: (tvMode) => {
