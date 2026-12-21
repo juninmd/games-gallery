@@ -1,19 +1,16 @@
+import type { Facet } from "@juninmd/sonido";
 import type { Game } from "./types";
 
-/** One row of a filter list: what it selects, how many games it holds and a cover to recognize it by. */
-export interface Facet {
-  id: string;
-  label: string;
-  count: number;
-  /** Cover of the most played game in the facet. */
-  thumb?: string;
-}
-
-/** Lists longer than this get a search box. */
-export const FACET_SEARCH_MIN = 8;
-
-/** Groups games by the keys each one has, biggest group first; `label` names a key. */
-export function facetsBy(games: readonly Game[], keysOf: (g: Game) => readonly string[], label: (key: string) => string): Facet[] {
+/**
+ * Groups games by the keys each one has, biggest group first; `label` names a key, `color` paints
+ * its swatch when no game in it has a cover. The thumbnail is the most played game's cover.
+ */
+export function facetsBy(
+  games: readonly Game[],
+  keysOf: (g: Game) => readonly string[],
+  label: (key: string) => string,
+  color?: (key: string) => string | undefined,
+): Facet[] {
   const acc = new Map<string, { count: number; best?: Game }>();
   for (const g of games) {
     for (const key of new Set(keysOf(g))) {
@@ -24,13 +21,6 @@ export function facetsBy(games: readonly Game[], keysOf: (g: Game) => readonly s
     }
   }
   return [...acc]
-    .map(([id, { count, best }]) => ({ id, label: label(id), count, thumb: best?.coverUrl }))
+    .map(([id, { count, best }]) => ({ id, label: label(id), count, thumb: best?.coverUrl, color: color?.(id) }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "pt-BR"));
 }
-
-const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
-export const matchFacets = (facets: readonly Facet[], query: string): Facet[] => {
-  const q = fold(query.trim());
-  return q ? facets.filter((f) => fold(f.label).includes(q)) : [...facets];
-};

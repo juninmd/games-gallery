@@ -1,3 +1,4 @@
+import { DropOverlay } from "@juninmd/sonido";
 import { ImageDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { classifyDrop } from "../../domain/drop";
@@ -57,12 +58,13 @@ export function DropImport() {
     return () => { live = false; off?.(); };
   }, []);
 
-  if (!over) return null;
+  if (!isTauri()) return null;
   return (
-    <div className="drop-overlay" role="status">
-      <ImageDown size={40} aria-hidden />
-      <p className="drop-title">Solte para importar</p>
-      <p className="muted">ROMs entram na biblioteca{gameOpen ? "; uma imagem vira a capa deste jogo" : ". Abra um jogo para soltar uma capa"}.</p>
-    </div>
+    <DropOverlay
+      active={over}
+      icon={<ImageDown size={40} />}
+      label="Solte para importar"
+      hint={`ROMs entram na biblioteca${gameOpen ? "; uma imagem vira a capa deste jogo" : ". Abra um jogo para soltar uma capa"}.`}
+    />
   );
 }
