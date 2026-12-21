@@ -2,6 +2,7 @@ import { fetchEpicDeals, fetchGogDeals, fetchSteamDeals, type GetJson } from "./
 import { httpGetJson } from "./http";
 import { steamScores } from "./ratingsApi";
 import { fetchOwnedGames, isValidSteamId, isValidSteamKey } from "./steamApi";
+import { errorText } from "../domain/guards";
 
 /** Live connection checks behind the "Testar" buttons: each one makes one cheap, read-only request. */
 export type ProbeId = "steam-store" | "steam-api" | "steam-reviews" | "rawg" | "gog" | "epic";
@@ -26,7 +27,6 @@ export const PROBE_LABEL: Record<ProbeId, string> = {
   epic: "Epic Games Store (promoções)",
 };
 
-const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const REVIEWS_PROBE_APP = 570; // Dota 2: always has thousands of reviews
 
 export async function runProbe(id: ProbeId, ctx: ProbeContext, get: GetJson = httpGetJson): Promise<ProbeResult> {
@@ -66,7 +66,7 @@ export async function runProbe(id: ProbeId, ctx: ProbeContext, get: GetJson = ht
       }
     }
   } catch (e) {
-    const m = msg(e);
+    const m = errorText(e);
     return { ok: false, detail: /401|403/.test(m) ? `Acesso negado (${m}): confira a chave.` : m };
   }
 }

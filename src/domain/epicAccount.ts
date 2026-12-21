@@ -1,4 +1,5 @@
 import type { DetectedEntry } from "./types";
+import { isObj } from "./guards";
 
 /** Epic account library: pure parsers for the launcher's own web services (payloads as legendary/Heroic read them). */
 export interface EpicRecord {
@@ -7,7 +8,6 @@ export interface EpicRecord {
   appName: string;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | undefined => (typeof v === "string" && v.length > 0 && v.length <= 300 ? v : undefined);
 // No `.`/`..`: ids are interpolated into URL paths.
 const ID = /^(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/;

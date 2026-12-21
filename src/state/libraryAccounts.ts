@@ -10,12 +10,12 @@ import type { LibraryState } from "./library";
 import { useSecrets } from "./secrets";
 import { useTasks } from "./tasks";
 import { useUi } from "./ui";
+import { errorText } from "../domain/guards";
 
 type Set = (fn: (s: LibraryState) => Partial<LibraryState>) => void;
 type Get = () => LibraryState;
 
 const toast = (msg: string) => useUi.getState().toast(msg);
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Store accounts read through their own APIs or login windows, merged with what is installed locally. */
 export const accountActions = (set: Set, get: Get): Pick<LibraryState, "syncWindowLogin" | "syncAmazonAccount" | "syncEpicAccount" | "syncSteamApi"> => ({

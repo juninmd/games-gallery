@@ -2,6 +2,7 @@ import { parseRawg, parseSteamBrowseReviews, parseSteamReviews, steamAppIdOf, ty
 import type { Game } from "../domain/types";
 import { httpGetJson } from "./http";
 import { storeBrowseUrl } from "./steamApi";
+import { errorText } from "../domain/guards";
 
 type GetJson = (url: string) => Promise<unknown>;
 
@@ -26,8 +27,6 @@ async function rawgScores(title: string, key: string): Promise<PublicScore[]> {
   return parseRawg(await httpGetJson(`https://api.rawg.io/api/games?${qs}`), title);
 }
 
-const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
 /** Queries every configured source; a failing source is reported, never thrown. */
 export async function fetchPublicRatings(game: Game, rawgKey: string | null, opts: { steam?: boolean } = {}): Promise<RatingsEntry> {
   const scores: PublicScore[] = [];
@@ -36,10 +35,10 @@ export async function fetchPublicRatings(game: Game, rawgKey: string | null, opt
 
   const jobs: Promise<void>[] = [];
   if (appId && opts.steam !== false) {
-    jobs.push(steamScores(appId).then((s) => void scores.push(...s)).catch((e) => void errors.push(`Steam: ${msg(e)}`)));
+    jobs.push(steamScores(appId).then((s) => void scores.push(...s)).catch((e) => void errors.push(`Steam: ${errorText(e)}`)));
   }
   if (rawgKey) {
-    jobs.push(rawgScores(game.title, rawgKey).then((s) => void scores.push(...s)).catch((e) => void errors.push(`RAWG: ${msg(e)}`)));
+    jobs.push(rawgScores(game.title, rawgKey).then((s) => void scores.push(...s)).catch((e) => void errors.push(`RAWG: ${errorText(e)}`)));
   }
   await Promise.all(jobs);
   return { fetchedAt: Date.now(), scores, errors };

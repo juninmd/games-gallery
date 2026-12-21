@@ -6,6 +6,7 @@ import { isTauri } from "../platform/runtime";
 import { hashable, identifyRoms, MAX_ROMS_PER_RUN, useDat } from "../state/dat";
 import { useLibrary } from "../state/library";
 import { useUi } from "../state/ui";
+import { errorText } from "../domain/guards";
 
 /** Loads the user's DAT and hashes ROMs to tell apart ambiguous `.bin`/`.iso` files. */
 export function RomCheckSettings() {
@@ -25,7 +26,7 @@ export function RomCheckSettings() {
       const n = load(text, "DAT carregado");
       toast(n ? `DAT com ${n.toLocaleString("pt-BR")} ROMs carregado` : "Esse arquivo não parece um DAT Logiqx (No-Intro/Redump)");
     } catch (e) {
-      toast(e instanceof Error ? e.message : String(e));
+      toast(errorText(e));
     }
   };
 

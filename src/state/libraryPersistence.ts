@@ -2,6 +2,7 @@ import { sanitizeGame, sanitizeScans } from "../domain/backup";
 import { EMULATOR_BY_ID } from "../domain/emulators";
 import { PROVIDER_BY_ID } from "../domain/providers";
 import type { Game, ProviderState } from "../domain/types";
+import { isObj } from "../domain/guards";
 
 export interface Settings {
   romsDir: string;
@@ -28,7 +29,6 @@ export const initialLibrary = () => ({
   settings: { romsDir: "", emulatorsDir: "" } as Settings,
 });
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const has = (rec: object, key: string) => Object.hasOwn(rec, key);
 
 /** Invalid roots and nonempty all-invalid arrays fall back; an explicit [] remains an intentional empty library. */

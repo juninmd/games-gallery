@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import { safeUrl } from "../domain/safeUrl";
 import { LINK_HOSTS, type Freebie, type PsPlusMonth, windowChanged } from "../domain/freebies";
 import { fetchEpicFree, fetchPsPlusMonth } from "../platform/freebiesApi";
+import { errorText, isObj } from "../domain/guards";
 
 export const EPIC_TTL_MS = 6 * 60 * 60 * 1000;
 /** One monthly post a month: a week of cache is plenty and keeps the crawl load negligible. */
@@ -21,8 +22,6 @@ interface FreebiesState {
   refreshPs: (force?: boolean) => Promise<void>;
 }
 
-const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const shortString = (v: unknown, max: number) => typeof v === "string" && v.length > 0 && v.length <= max ? v : undefined;
 
 function cleanFreebie(raw: unknown): Freebie | undefined {
@@ -92,7 +91,7 @@ export const useFreebies = create<FreebiesState>()(
           const items = await fetchEpicFree();
           set({ epic: { fetchedAt: Date.now(), items } });
         } catch (e) {
-          set((x) => ({ errors: { ...x.errors, epic: msg(e) } }));
+          set((x) => ({ errors: { ...x.errors, epic: errorText(e) } }));
         } finally {
           set((x) => ({ loading: { ...x.loading, epic: false } }));
         }
@@ -107,7 +106,7 @@ export const useFreebies = create<FreebiesState>()(
           if (month) set({ ps: { fetchedAt: Date.now(), month } });
           else set((x) => ({ errors: { ...x.errors, ps: "Post dos jogos do mês não encontrado nas últimas páginas do blog." } }));
         } catch (e) {
-          set((x) => ({ errors: { ...x.errors, ps: msg(e) } }));
+          set((x) => ({ errors: { ...x.errors, ps: errorText(e) } }));
         } finally {
           set((x) => ({ loading: { ...x.loading, ps: false }, psPage: 0 }));
         }

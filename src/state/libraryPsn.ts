@@ -3,12 +3,12 @@ import { nativeAvailable, psnLibrary } from "../platform/native";
 import type { LibraryState } from "./library";
 import { useTasks } from "./tasks";
 import { useUi } from "./ui";
+import { errorText } from "../domain/guards";
 
 type Set = (fn: (s: LibraryState) => Partial<LibraryState>) => void;
 type Get = () => LibraryState;
 
 const toast = (msg: string) => useUi.getState().toast(msg);
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** PSN played games via the user's NPSSO (no public Sony API); the token is used once and dropped. */
 export const psnActions = (set: Set, get: Get): Pick<LibraryState, "syncPsnAccount"> => ({

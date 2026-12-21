@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { Deal, DealStore, WishlistEntry } from "../domain/deals";
 import { fetchEpicDeals, fetchGogDeals, fetchSteamDeals, fetchWishlist } from "../platform/dealsApi";
 import { useSecrets } from "./secrets";
+import { errorText } from "../domain/guards";
 
 /** Promotions move slowly; this keeps the three public endpoints from being hit on every visit. */
 export const DEALS_TTL_MS = 3 * 60 * 60 * 1000;
@@ -24,7 +25,6 @@ const FETCHERS: Record<DealStore, () => Promise<Deal[]>> = {
   epic: () => fetchEpicDeals(),
 };
 
-const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const fresh = (slot: Slot<unknown>, now = Date.now()) => !!slot && now - slot.fetchedAt < DEALS_TTL_MS;
 
 export const useDeals = create<DealsState>()((set, get) => ({
@@ -40,7 +40,7 @@ export const useDeals = create<DealsState>()((set, get) => ({
       const items = await FETCHERS[store]();
       set((x) => ({ deals: { ...x.deals, [store]: { fetchedAt: Date.now(), items } } }));
     } catch (e) {
-      set((x) => ({ errors: { ...x.errors, [store]: msg(e) } }));
+      set((x) => ({ errors: { ...x.errors, [store]: errorText(e) } }));
     } finally {
       set((x) => ({ loading: { ...x.loading, [store]: false } }));
     }
@@ -56,7 +56,7 @@ export const useDeals = create<DealsState>()((set, get) => ({
       // The account may have been switched while this request was in flight.
       if (useSecrets.getState().steamId === steamId) set({ wishlist: { fetchedAt: Date.now(), items, steamId } });
     } catch (e) {
-      set((x) => ({ errors: { ...x.errors, wishlist: msg(e) } }));
+      set((x) => ({ errors: { ...x.errors, wishlist: errorText(e) } }));
     } finally {
       set((x) => ({ loading: { ...x.loading, wishlist: false } }));
     }

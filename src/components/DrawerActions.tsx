@@ -6,6 +6,7 @@ import { useLibrary } from "../state/library";
 import { useSecrets } from "../state/secrets";
 import { useUi } from "../state/ui";
 import type { LaunchState } from "./useLaunch";
+import { errorText } from "../domain/guards";
 
 /** Sticky footer: the one action that matters for the game's current state, plus uninstall and remove. */
 export function DrawerActions({ game, launch }: { game: Game; launch: LaunchState }) {
@@ -36,7 +37,7 @@ export function DrawerActions({ game, launch }: { game: Game; launch: LaunchStat
   const findCover = () =>
     fetchCoverFor(game.id).then(
       (changed) => toast(changed ? "Capa do SteamGridDB aplicada" : "Nenhuma capa nova no SteamGridDB"),
-      (e: unknown) => toast(e instanceof Error ? e.message : String(e)),
+      (e: unknown) => toast(errorText(e)),
     );
 
   return (

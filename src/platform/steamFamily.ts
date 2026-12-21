@@ -1,6 +1,7 @@
 import type { DetectedEntry, Game } from "../domain/types";
 import { httpGetJson } from "./http";
 import { isValidSteamId } from "./steamApi";
+import { errorText } from "../domain/guards";
 
 type GetJson = (url: string) => Promise<unknown>;
 
@@ -23,7 +24,7 @@ interface SharedAppsResponse {
 }
 
 function friendly(e: unknown): Error {
-  const msg = e instanceof Error ? e.message : String(e);
+  const msg = errorText(e);
   return /^HTTP (401|403)$/.test(msg) ? new Error("token de acesso expirado ou inválido; copie um novo.") : e instanceof Error ? e : new Error(msg);
 }
 

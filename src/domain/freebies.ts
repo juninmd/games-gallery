@@ -1,6 +1,7 @@
 import { fold, slug } from "./scan/fold";
 import { safeUrl } from "./safeUrl";
 import type { Game } from "./types";
+import { arr, isObj, str } from "./guards";
 
 export type FreebieStore = "epic" | "psplus";
 
@@ -27,9 +28,6 @@ export interface PsPlusMonth {
   games: string[];
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | undefined => (typeof v === "string" && v.length > 0 ? v : undefined);
 const SLUG = /^[a-z0-9][a-z0-9-]{0,120}$/;
 
 /** Hosts whose images and pages the app will show or open. */

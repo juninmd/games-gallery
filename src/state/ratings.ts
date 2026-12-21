@@ -4,6 +4,7 @@ import { isStale, type RatingsEntry } from "../domain/ratings";
 import type { Game } from "../domain/types";
 import { fetchPublicRatings } from "../platform/ratingsApi";
 import { useSecrets } from "./secrets";
+import { isObj } from "../domain/guards";
 
 interface RatingsState {
   entries: Record<string, RatingsEntry>;
@@ -12,7 +13,6 @@ interface RatingsState {
   refresh: (game: Game, force?: boolean) => Promise<void>;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const boundedString = (v: unknown, max: number) => typeof v === "string" && v.length <= max ? v : undefined;
 const SOURCES = new Set(["steam", "rawg", "metacritic"]);
 const CLOCK_SKEW_MS = 5 * 60 * 1000;

@@ -13,13 +13,13 @@ import { isTauri } from "../platform/runtime";
 import type { LibraryState } from "./library";
 import { useTasks } from "./tasks";
 import { useUi } from "./ui";
+import { errorText } from "../domain/guards";
 
 type Set = (fn: (s: LibraryState) => Partial<LibraryState>) => void;
 type Get = () => LibraryState;
 type EmulatorActions = Pick<LibraryState, "installEmulator" | "uninstallEmulator" | "cancelEmulator" | "refreshEmulators">;
 
 const toast = (msg: string) => useUi.getState().toast(msg);
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const MANAGER_FOR_OS = { windows: "winget", macos: "brew", linux: "flatpak" } as const;
 
 /** Package-manager install/uninstall and on-disk detection of emulators (real commands, streamed output). */

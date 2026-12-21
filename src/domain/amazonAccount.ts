@@ -1,4 +1,5 @@
 import type { DetectedEntry } from "./types";
+import { isObj } from "./guards";
 
 /**
  * Amazon Games account library. Flow and payloads follow the open-source Nile client
@@ -19,7 +20,6 @@ export interface AmazonDevice {
   challenge: string;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | undefined => (typeof v === "string" && v.length > 0 && v.length <= 4096 ? v : undefined);
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

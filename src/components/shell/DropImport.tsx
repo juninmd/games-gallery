@@ -8,6 +8,7 @@ import { importCoverFile } from "../../platform/covers";
 import { isTauri } from "../../platform/runtime";
 import { useLibrary } from "../../state/library";
 import { useUi } from "../../state/ui";
+import { errorText } from "../../domain/guards";
 
 async function handleDrop(paths: string[]) {
   const { toast, selectedId } = useUi.getState();
@@ -27,7 +28,7 @@ async function handleDrop(paths: string[]) {
         useLibrary.getState().patchGame(selectedId, { coverUrl: await importCoverFile(plan.covers[0]!) });
         notes.push("capa atualizada");
       } catch (e) {
-        notes.push(e instanceof Error ? e.message : String(e));
+        notes.push(errorText(e));
       }
     }
   }
