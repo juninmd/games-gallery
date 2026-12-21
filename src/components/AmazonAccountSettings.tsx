@@ -2,7 +2,8 @@ import { Button, TextField } from "@juninmd/sonido";
 import { Download, ExternalLink } from "lucide-react";
 import { useRef, useState } from "react";
 import { type AmazonDevice, buildAuthUrl, extractAuthorizationCode, newDevice } from "../domain/amazonAccount";
-import { openExternal } from "../platform/runtime";
+import { errorText } from "../domain/guards";
+import { openLink } from "../state/links";
 import { useLibrary } from "../state/library";
 import { useTasks } from "../state/tasks";
 import { useUi } from "../state/ui";
@@ -23,10 +24,11 @@ export function AmazonAccountSettings() {
   const login = async () => {
     try {
       device.current = await newDevice();
-      if (!(await openExternal(buildAuthUrl(device.current)))) toast("Link bloqueado: endereço fora da lista permitida");
     } catch (e) {
-      toast(`Não foi possível abrir: ${String(e)}`);
+      toast(`Não foi possível preparar o login: ${errorText(e)}`);
+      return;
     }
+    await openLink(buildAuthUrl(device.current));
   };
 
   return (

@@ -1,5 +1,9 @@
 /* App-specific placement of Sonido components. Unlayered, so these win over Sonido's layers. */
 .app-ambient { z-index: -1; }
+/* Frameless window: the bar is pinned above everything at the height the shell reserves for it. */
+.app-titlebar { position: fixed; inset: 0 0 auto; z-index: 60; block-size: var(--titlebar-h); background: color-mix(in oklab, var(--sn-color-bg) 82%, transparent); backdrop-filter: blur(18px); }
+/* Below the sticky top bar, centered like the stage. */
+.app-offline.sn-status-banner { top: var(--topbar-h); z-index: 39; max-width: 1560px; margin: 0 auto 12px; border-radius: var(--sn-radius); }
 .main-rail { position: fixed; inset: var(--titlebar-h) auto 0 0; z-index: 45; overflow-y: auto; }
 .bx-acts [aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--color-aurora); }
 

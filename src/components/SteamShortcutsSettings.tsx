@@ -7,6 +7,7 @@ import { steamAddShortcuts } from "../platform/native";
 import { isTauri } from "../platform/runtime";
 import { useLibrary } from "../state/library";
 import { useUi } from "../state/ui";
+import { errorText } from "../domain/guards";
 
 /** Adds every launchable emulated game to Steam as a non-Steam shortcut (Big Picture, Steam Deck). */
 export function SteamShortcutsSettings() {
@@ -24,7 +25,7 @@ export function SteamShortcutsSettings() {
       const { added, skipped, files } = await steamAddShortcuts(entries);
       toast(`${added} atalhos adicionados${skipped ? `, ${skipped} já existiam` : ""} em ${plural(files.length, "conta", "contas")} da Steam. Abra a Steam para vê-los.`);
     } catch (e) {
-      toast(e instanceof Error ? e.message : String(e));
+      toast(errorText(e));
     } finally {
       setBusy(false);
     }

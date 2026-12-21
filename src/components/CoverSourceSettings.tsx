@@ -7,6 +7,7 @@ import { useLibrary } from "../state/library";
 import { useSecrets } from "../state/secrets";
 import { useUi } from "../state/ui";
 import { useDraft } from "./useDraft";
+import { errorText } from "../domain/guards";
 
 export function CoverSourceSettings() {
   const sgdbKey = useSecrets((s) => s.sgdbKey);
@@ -29,7 +30,7 @@ export function CoverSourceSettings() {
       const { found, tried } = await fetchMissingCovers();
       toast(`SteamGridDB: ${found} capas novas de ${tried} jogos`);
     } catch (e) {
-      toast(e instanceof Error ? e.message : String(e));
+      toast(errorText(e));
     } finally {
       setBusy(false);
     }

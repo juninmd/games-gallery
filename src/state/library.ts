@@ -17,10 +17,10 @@ import { emulatorActions } from "./libraryEmulators";
 import { psnActions } from "./libraryPsn";
 import { accountActions } from "./libraryAccounts";
 import { initialLibrary, mergeLibrary, migrateLibrary, type ScanRecord, type Settings } from "./libraryPersistence";
+import { errorText } from "../domain/guards";
 
 export type { ProviderState } from "../domain/types";
 export type { ScanRecord } from "./libraryPersistence";
-
 
 export interface LibraryState {
   games: Game[];
@@ -55,7 +55,6 @@ export interface LibraryState {
 }
 
 const toast = (msg: string) => useUi.getState().toast(msg);
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export const useLibrary = create<LibraryState>()(
   persist(
@@ -160,7 +159,6 @@ export const useLibrary = create<LibraryState>()(
       ...emulatorActions(set, get),
       ...psnActions(set, get),
       ...accountActions(set, get),
-
 
       setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
       restore: (data) => {

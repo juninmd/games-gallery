@@ -1,3 +1,4 @@
+import { DropOverlay } from "@juninmd/sonido";
 import { ImageDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { classifyDrop } from "../../domain/drop";
@@ -7,6 +8,7 @@ import { importCoverFile } from "../../platform/covers";
 import { isTauri } from "../../platform/runtime";
 import { useLibrary } from "../../state/library";
 import { useUi } from "../../state/ui";
+import { errorText } from "../../domain/guards";
 
 async function handleDrop(paths: string[]) {
   const { toast, selectedId } = useUi.getState();
@@ -26,7 +28,7 @@ async function handleDrop(paths: string[]) {
         useLibrary.getState().patchGame(selectedId, { coverUrl: await importCoverFile(plan.covers[0]!) });
         notes.push("capa atualizada");
       } catch (e) {
-        notes.push(e instanceof Error ? e.message : String(e));
+        notes.push(errorText(e));
       }
     }
   }
@@ -57,12 +59,13 @@ export function DropImport() {
     return () => { live = false; off?.(); };
   }, []);
 
-  if (!over) return null;
+  if (!isTauri()) return null;
   return (
-    <div className="drop-overlay" role="status">
-      <ImageDown size={40} aria-hidden />
-      <p className="drop-title">Solte para importar</p>
-      <p className="muted">ROMs entram na biblioteca{gameOpen ? "; uma imagem vira a capa deste jogo" : ". Abra um jogo para soltar uma capa"}.</p>
-    </div>
+    <DropOverlay
+      active={over}
+      icon={<ImageDown size={40} />}
+      label="Solte para importar"
+      hint={`ROMs entram na biblioteca${gameOpen ? "; uma imagem vira a capa deste jogo" : ". Abra um jogo para soltar uma capa"}.`}
+    />
   );
 }

@@ -1,6 +1,7 @@
 import { LINK_HOSTS } from "../domain/freebies";
 import { safeUrl } from "../domain/safeUrl";
 import type { LaunchPlan } from "../domain/launch";
+import { errorText } from "../domain/guards";
 
 export const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -17,8 +18,6 @@ export function isStoreUri(uri: string): boolean {
   }
 }
 
-const asError = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
 /** Opens a store deep link (install/uninstall/launch) in the launcher that owns the game. */
 export async function openStore(uri: string): Promise<LaunchResult> {
   if (!isStoreUri(uri)) return { ok: false, error: "URI de loja não permitida." };
@@ -28,7 +27,7 @@ export async function openStore(uri: string): Promise<LaunchResult> {
     await openUrl(uri);
     return { ok: true, detail: uri };
   } catch (e) {
-    return { ok: false, error: asError(e) };
+    return { ok: false, error: errorText(e) };
   }
 }
 
@@ -45,7 +44,7 @@ export async function launch(plan: LaunchPlan): Promise<LaunchResult> {
     const pid = await launchEmulator(plan.exe, plan.args);
     return { ok: true, detail: `${plan.preview} (PID ${pid})`, pid };
   } catch (e) {
-    return { ok: false, error: asError(e) };
+    return { ok: false, error: errorText(e) };
   }
 }
 

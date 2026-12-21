@@ -2,7 +2,7 @@ import { Badge, Button } from "@juninmd/sonido";
 import { ExternalLink, Gift } from "lucide-react";
 import { useState } from "react";
 import { type Freebie, freebieToGame } from "../domain/freebies";
-import { openExternal } from "../platform/runtime";
+import { openLink } from "../state/links";
 import { useLibrary } from "../state/library";
 import { useUi } from "../state/ui";
 
@@ -29,13 +29,7 @@ export function FreebieCard({ freebie: f, platformId }: { freebie: Freebie; plat
     toast(mode === "owned" ? `${f.title} adicionado como resgatado` : `${f.title} adicionado à wishlist`);
   };
 
-  const open = async () => {
-    try {
-      if (!(await openExternal(f.url))) toast("Link bloqueado: endereço fora da lista permitida");
-    } catch (e) {
-      toast(`Não foi possível abrir: ${String(e)}`);
-    }
-  };
+  const open = () => openLink(f.url);
 
   return (
     <article className="freebie">

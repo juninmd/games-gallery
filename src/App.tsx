@@ -1,6 +1,6 @@
-import { ToastProvider } from "@juninmd/sonido";
+import { ErrorBoundary, ToastProvider } from "@juninmd/sonido";
 import { LazyMotion, MotionConfig } from "motion/react";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { type ErrorInfo, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AddGameModal } from "./components/AddGameModal";
 import { CommandPalette } from "./components/CommandPalette";
 import { GameDrawer } from "./components/GameDrawer";
@@ -12,7 +12,6 @@ import { AmbientBackdrop } from "./components/shell/AmbientBackdrop";
 import { CentralTabs } from "./components/shell/CentralTabs";
 import { MainNav } from "./components/shell/MainNav";
 import { DropImport } from "./components/shell/DropImport";
-import { ErrorBoundary } from "./components/shell/ErrorBoundary";
 import { Intro } from "./components/shell/Intro";
 import { OfflineBanner } from "./components/shell/OfflineBanner";
 import { TitleBar } from "./components/shell/TitleBar";
@@ -35,6 +34,8 @@ const loadMotionFeatures = () => import("./motionFeatures").then((m) => m.defaul
 
 /** StrictMode mounts effects twice in dev; detection should read the disk once per session. */
 let booted = false;
+
+const logRenderError = (error: Error, info: ErrorInfo) => console.error(error, info.componentStack);
 
 type Loader = () => Promise<{ default: React.ComponentType }>;
 const loaders: Partial<Record<View, Loader>> = {
@@ -66,7 +67,7 @@ function CurrentView() {
   const browser = view === "library" ? "all" : view === "installed" ? "installed" : null;
   if (!browser && !LazyView) return null;
 
-  return <ErrorBoundary key={`${view}:${attempt}`} title="Não foi possível carregar esta tela." reason="Verifique se o app foi atualizado e tente de novo." onRetry={() => setAttempt((n) => n + 1)}>
+  return <ErrorBoundary key={`${view}:${attempt}`} title="Não foi possível carregar esta tela." description="Verifique se o app foi atualizado e tente de novo." onError={logRenderError} onReset={() => setAttempt((n) => n + 1)}>
     {browser ? <GameBrowser scope={browser} /> : LazyView && <Suspense fallback={<SkeletonGrid count={8} label="Carregando tela…" />}>
       <LazyView />
     </Suspense>}
@@ -76,7 +77,7 @@ function CurrentView() {
 /** A broken game record must not take the whole window down with the drawer. */
 function DrawerBoundary() {
   const [attempt, setAttempt] = useState(0);
-  return <ErrorBoundary key={attempt} title="Não foi possível abrir este jogo." reason="Feche o painel e tente de novo." onRetry={() => { useUi.getState().select(null); setAttempt((n) => n + 1); }}>
+  return <ErrorBoundary key={attempt} title="Não foi possível abrir este jogo." description="Feche o painel e tente de novo." onError={logRenderError} onReset={() => { useUi.getState().select(null); setAttempt((n) => n + 1); }}>
     <GameDrawer />
   </ErrorBoundary>;
 }

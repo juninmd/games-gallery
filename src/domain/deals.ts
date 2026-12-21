@@ -1,6 +1,7 @@
 /** Store promotions and the Steam wishlist: pure parsers over payloads checked against the live endpoints. */
 
 import { safeUrl } from "./safeUrl";
+import { arr, isObj, str } from "./guards";
 
 export type DealStore = "steam" | "gog" | "epic";
 
@@ -50,9 +51,6 @@ function parseRelease(raw: unknown): StoreRelease | undefined {
   return { date: date || undefined, comingSoon: raw["is_coming_soon"] === true, display: display && /^[a-z_]{1,32}$/.test(display) ? display : undefined, message };
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | undefined => (typeof v === "string" && v.length > 0 ? v : undefined);
 const int = (v: unknown): number | undefined => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : undefined);
 const CURRENCY = /^[A-Z]{3}$/;
 

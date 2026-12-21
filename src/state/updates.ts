@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { isUpdateAvailable, type ReleaseInfo } from "../domain/release";
 import { downloadAndInstall, fetchLatestRelease, relaunchApp, updaterReady } from "../platform/updates";
 import { useUi } from "./ui";
+import { errorText } from "../domain/guards";
 
 const AUTO_KEY = "games-gallery:update-auto";
 const CHECKED_KEY = "games-gallery:update-checked";
@@ -40,8 +41,6 @@ interface UpdateState {
   setAuto: (auto: boolean) => void;
 }
 
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
 export const useUpdates = create<UpdateState>((set, get) => ({
   phase: "idle",
   current: __APP_VERSION__,
@@ -68,7 +67,7 @@ export const useUpdates = create<UpdateState>((set, get) => ({
         set({ phase: "current", latest, canInstall: false, checkedAt: now });
       }
     } catch (e) {
-      set({ phase: "error", error: message(e) });
+      set({ phase: "error", error: errorText(e) });
     }
   },
 
@@ -81,7 +80,7 @@ export const useUpdates = create<UpdateState>((set, get) => ({
       set({ phase: "restarting", progress: 1 });
       await relaunchApp();
     } catch (e) {
-      set({ phase: "available", error: message(e), progress: null });
+      set({ phase: "available", error: errorText(e), progress: null });
     }
   },
 

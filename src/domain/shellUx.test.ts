@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyDrop, MAX_DROPPED } from "./drop";
-import { facetsBy, matchFacets } from "./facets";
+import { facetsBy } from "./facets";
 import { EMPTY_FILTER } from "./filter";
 import { filterFromSearch, filterToSearch } from "./filterUrl";
 import { layoutFor } from "./layout";
@@ -58,7 +58,11 @@ describe("facetsBy", () => {
     const games = [g("a", { coverUrl: "https://x/a", playtimeH: 1 }), g("b", { coverUrl: "https://x/b", playtimeH: 9 }), g("c", { platformId: "snes" })];
     const facets = facetsBy(games, (x) => [x.platformId], (id) => id.toUpperCase());
     expect(facets).toEqual([{ id: "pc", label: "PC", count: 2, thumb: "https://x/b" }, { id: "snes", label: "SNES", count: 1, thumb: undefined }]);
-    expect(matchFacets(facets, "sn").map((f) => f.id)).toEqual(["snes"]);
+  });
+
+  it("paints the swatch color for each key", () => {
+    const facets = facetsBy([g("a", { platformId: "snes" })], (x) => [x.platformId], (id) => id, (id) => (id === "snes" ? "#7b5cff" : undefined));
+    expect(facets[0]!.color).toBe("#7b5cff");
   });
 
   it("counts a game once even when a key repeats", () => {

@@ -1,4 +1,4 @@
-import { Button, Checkbox, Select } from "@juninmd/sonido";
+import { Button, Checkbox, FacetList, Select } from "@juninmd/sonido";
 import { m } from "motion/react";
 import { Box, LayoutGrid, List, Rows3, SlidersHorizontal, StretchHorizontal, X, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo } from "react";
@@ -9,7 +9,6 @@ import { PROVIDER_BY_ID } from "../domain/providers";
 import { STATUS_COLOR, STATUS_LABEL } from "../domain/status";
 import type { PlayStatus } from "../domain/types";
 import { useLibrary } from "../state/library";
-import { FacetList } from "./FacetList";
 import { SavedViews } from "./SavedViews";
 import { DENSITIES, useUi, type Density } from "../state/ui";
 
@@ -58,8 +57,8 @@ export function FilterBar({ lockInstalled = false }: { lockInstalled?: boolean }
   const toggleProvider = (id: string) =>
     setFilter({ providerIds: filter.providerIds.includes(id) ? filter.providerIds.filter((x) => x !== id) : [...filter.providerIds, id] });
 
-  const platformFacets = useMemo(() => facetsBy(games, (g) => [g.platformId], (id) => PLATFORM_BY_ID[id]?.name ?? id), [games]);
-  const statusFacets = useMemo(() => facetsBy(games, (g) => [g.status], (id) => STATUS_LABEL[id as PlayStatus] ?? id), [games]);
+  const platformFacets = useMemo(() => facetsBy(games, (g) => [g.platformId], (id) => PLATFORM_BY_ID[id]?.name ?? id, (id) => PLATFORM_BY_ID[id]?.color), [games]);
+  const statusFacets = useMemo(() => facetsBy(games, (g) => [g.status], (id) => STATUS_LABEL[id as PlayStatus] ?? id, (id) => STATUS_COLOR[id as PlayStatus]), [games]);
   const tagFacets = useMemo(() => facetsBy(games, (g) => g.tags ?? [], (t) => t), [games]);
   const loaned = useMemo(() => games.some((g) => g.loan), [games]);
   const extra = [filter.platformId, filter.status, filter.tag, filter.ownedOnly, filter.multiStoreOnly, filter.loanedOnly, !lockInstalled && filter.installedOnly].filter(Boolean).length;
@@ -100,9 +99,9 @@ export function FilterBar({ lockInstalled = false }: { lockInstalled?: boolean }
 
       <div id="library-filters" popover="auto" role="dialog" className="filters-panel" aria-label="Mais filtros">
         <div className="filters-grid">
-          <FacetList title="Plataforma" facets={platformFacets} selected={filter.platformId} onSelect={(platformId) => setFilter({ platformId })} colorOf={(id) => PLATFORM_BY_ID[id]?.color} />
-          <FacetList title="Status" facets={statusFacets} selected={filter.status} onSelect={(status) => setFilter({ status: status as PlayStatus | null })} colorOf={(id) => STATUS_COLOR[id as PlayStatus]} />
-          <FacetList title="Tag" facets={tagFacets} selected={filter.tag} onSelect={(tag) => setFilter({ tag })} />
+          <FacetList title="Plataforma" facets={platformFacets} value={filter.platformId} onChange={(platformId) => setFilter({ platformId })} />
+          <FacetList title="Status" facets={statusFacets} value={filter.status} onChange={(status) => setFilter({ status: status as PlayStatus | null })} />
+          <FacetList title="Tag" facets={tagFacets} value={filter.tag} onChange={(tag) => setFilter({ tag })} />
         </div>
         <div className="filters-toggles">
           {!lockInstalled && (

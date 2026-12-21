@@ -6,7 +6,7 @@ import { useSecrets } from "../state/secrets";
 import { isValidSteamId, isValidSteamKey } from "../platform/steamApi";
 import { isValidSteamToken, STEAM_TOKEN_HELP_URL, STEAM_TOKEN_MAX } from "../platform/steamFamily";
 import { useUi } from "../state/ui";
-import { openExternal } from "../platform/runtime";
+import { openLink } from "../state/links";
 
 /**
  * Steam Web API credentials. The local manifests already prove what is installed; the API adds the
@@ -39,7 +39,7 @@ export function SteamSettings() {
       <TextField label="Token de acesso (Família Steam, opcional)" type="password" autoComplete="off" value={token} maxLength={STEAM_TOKEN_MAX} placeholder="eyJ…" onChange={(e) => setToken(e.target.value)} aria-invalid={!tokenOk} aria-describedby="steam-token-help" />
       <p id="steam-token-help" className="muted small">
         Para incluir os jogos compartilhados da família: logado na Steam, abra{" "}
-        <button type="button" className="link" onClick={() => void openExternal(STEAM_TOKEN_HELP_URL)}>ajaxgetasyncconfig</button> e copie o valor de{" "}
+        <button type="button" className="link" onClick={() => void openLink(STEAM_TOKEN_HELP_URL)}>ajaxgetasyncconfig</button> e copie o valor de{" "}
         <code>webapi_token</code>. Ele expira em cerca de 24 h; não compartilhe.
       </p>
       {!tokenOk && <p className="warn-text small">O token é um JWT (três partes separadas por ponto).</p>}

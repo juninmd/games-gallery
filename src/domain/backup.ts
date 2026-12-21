@@ -11,6 +11,7 @@ import { sanitizeSavedViews, type SavedView } from "./savedViews";
 import { sanitizeVariants } from "./scan/variants";
 import { STATUS_ORDER } from "./status";
 import type { Game } from "./types";
+import { isObj } from "./guards";
 
 export const BACKUP_APP = "games-gallery";
 export const BACKUP_VERSION = 1;
@@ -75,7 +76,6 @@ export function backupFileName(now = new Date()): string {
 
 /** Catalog lookups are plain objects: "constructor" or "__proto__" must not count as ids. */
 const has = (rec: object, key: string) => Object.hasOwn(rec, key);
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown, max = 500): string | undefined => (typeof v === "string" && v.length <= max ? v : undefined);
 const num = (v: unknown, min: number, max: number): number | undefined =>
   typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : undefined;

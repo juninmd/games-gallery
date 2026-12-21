@@ -1,29 +1,8 @@
-/* Window frame, responsive navigation, loading/error states, filters, drop target and card stats. */
+/* Window frame offsets, responsive navigation, filter grid and card stats. */
 :root { --titlebar-h: 0px; --rail-w: 88px; }
 .app[data-frame="custom"] { --titlebar-h: 34px; }
 
-/* ---------- custom title bar (desktop) ---------- */
-.titlebar {
-  position: fixed; inset: 0 0 auto; z-index: 60; height: var(--titlebar-h); display: flex; align-items: center;
-  padding-left: 14px; background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--hair); user-select: none;
-}
-.titlebar-name { flex: 1; font-size: 12px; font-weight: 600; color: var(--muted); }
-.titlebar-controls { display: flex; height: 100%; }
-.titlebar-controls button { display: grid; place-items: center; width: 46px; height: 100%; color: var(--muted); transition: background 0.15s, color 0.15s; }
-.titlebar-controls button:hover, .titlebar-controls button:focus-visible { background: var(--glass-2); color: var(--text); }
-.titlebar-controls .titlebar-close:hover { background: #e81123; color: #fff; }
-/* Native window controls never show through: the frame is ours. */
-.titlebar button { -webkit-appearance: none; appearance: none; }
-.resize-edge { position: fixed; z-index: 70; }
-.resize-north { inset: 0 8px auto; height: 4px; cursor: ns-resize; }
-.resize-south { inset: auto 8px 0; height: 4px; cursor: ns-resize; }
-.resize-east { inset: 8px 0 8px auto; width: 4px; cursor: ew-resize; }
-.resize-west { inset: 8px auto 8px 0; width: 4px; cursor: ew-resize; }
-.resize-northwest { top: 0; left: 0; width: 8px; height: 8px; cursor: nwse-resize; }
-.resize-southeast { bottom: 0; right: 0; width: 8px; height: 8px; cursor: nwse-resize; }
-.resize-northeast { top: 0; right: 0; width: 8px; height: 8px; cursor: nesw-resize; }
-.resize-southwest { bottom: 0; left: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+/* ---------- custom title bar (desktop): Sonido TitleBar, placed in sonido-bridge.css ---------- */
 .app[data-frame="custom"] .main { margin-top: var(--titlebar-h); height: calc(100% - var(--titlebar-h)); }
 
 /* ---------- side rail (>= 768px) ---------- */
@@ -32,33 +11,8 @@
 /* ---------- bottom tabs (< 768px) ---------- */
 .app[data-layout="tabs"] { --dock-space: calc(80px + env(safe-area-inset-bottom, 0px)); }
 
-/* ---------- loading and error states ---------- */
-
-/* ---------- offline banner ---------- */
-.offline-banner { position: sticky; top: var(--topbar-h); z-index: 39; display: flex; align-items: center; gap: 8px; max-width: 1560px; margin: 0 auto 12px; padding: 8px 14px; border-radius: 12px; font-size: 13px; background: color-mix(in oklab, var(--warn) 16%, var(--bg)); border: 1px solid color-mix(in oklab, var(--warn) 45%, transparent); color: var(--text); }
-.offline-banner svg { color: var(--warn); flex: none; }
-
-/* ---------- facet filters ---------- */
+/* ---------- facet filters (Sonido FacetList) ---------- */
 .filters-panel .filters-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: start; }
-.facet { display: grid; gap: 6px; min-width: 0; }
-.facet-title { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.facet-rows { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; display: grid; gap: 2px; }
-.facet-row { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 8px 0 6px; border-radius: 10px; text-align: left; }
-.facet-row:hover { background: var(--glass-1); }
-.facet-row[aria-pressed="true"] { background: color-mix(in oklab, var(--amb-1) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--amb-1) 60%, transparent); }
-.facet-thumb { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; display: block; }
-.facet-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.facet-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.facet-empty { padding: 6px 8px; }
-
-/* ---------- drop target ---------- */
-.drop-overlay {
-  position: fixed; inset: 12px; z-index: 80; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center;
-  border: 2px dashed color-mix(in oklab, var(--amb-1) 80%, transparent); border-radius: 24px;
-  background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(10px); pointer-events: none;
-}
-.drop-overlay svg { color: var(--amb-1); }
-.drop-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
 
 /* ---------- card stats ---------- */
 .card-stats { display: flex; align-items: flex-end; gap: 8px; height: 22px; margin-top: 4px; }
