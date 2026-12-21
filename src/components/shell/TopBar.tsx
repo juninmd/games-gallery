@@ -1,6 +1,7 @@
 import { Command, Download, LoaderCircle, Plus } from "lucide-react";
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { plural } from "../../domain/plural";
 import { computeProfile } from "../../domain/profile";
 import { computeStats } from "../../domain/stats";
 import { isTauri } from "../../platform/runtime";
@@ -44,7 +45,7 @@ export function TopBar() {
           type="button"
           className="top-btn"
           onClick={() => setPaletteOpen(true)}
-          aria-label={`Paleta de comandos (${isMac ? "⌘" : "Ctrl+"}K)${taskCount ? `, ${taskCount} tarefa(s) em andamento` : ""}`}
+          aria-label={`Paleta de comandos (${isMac ? "⌘" : "Ctrl+"}K)${taskCount ? `, ${plural(taskCount, "tarefa", "tarefas")} em andamento` : ""}`}
           title={`Buscar ou ir para… (${isMac ? "⌘" : "Ctrl+"}K)`}
         >
           <Command size={17} aria-hidden />

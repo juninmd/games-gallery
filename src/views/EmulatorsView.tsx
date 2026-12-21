@@ -9,6 +9,7 @@ import { EMULATORS, NO_EMULATOR_NOTE } from "../domain/emulators";
 import { PLATFORMS } from "../domain/platforms";
 import type { EmulatorUsage } from "../domain/emulatorUsage";
 import { emulatorUsage } from "../domain/emulatorUsage";
+import { plural } from "../domain/plural";
 import type { Emulator, EmulatorStatus } from "../domain/types";
 import { useLibrary } from "../state/library";
 import { useTasks } from "../state/tasks";
@@ -118,7 +119,7 @@ export function EmulatorsView() {
           <h1>Emuladores</h1>
           <p className="muted">
             {covered.length} de {PLATFORMS.length - 1} plataformas de console têm emulador no catálogo.
-            {" "}{installedCount} instalado(s) neste PC, conferido pelo executável em disco.
+            {" "}{plural(installedCount, "instalado", "instalados")} neste PC, conferido pelo executável em disco.
           </p>
         </div>
         <div className="head-tools">

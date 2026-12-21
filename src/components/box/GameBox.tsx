@@ -160,7 +160,7 @@ export function GameBox({ game, members = [game], detail = "shelf", ref, classNa
           {stores.length > 0 && <li>{stores.join(" · ")}</li>}
         </ul>
         <div className="bx-spec">
-          <span>{game.playtimeH ? `${game.playtimeH} h jogadas` : "Ainda não jogado"}{game.sizeGb ? <><br />{game.sizeGb} GB</> : null}</span>
+          <span>{game.playtimeH ? `${game.playtimeH.toLocaleString("pt-BR")} h jogadas` : "Ainda não jogado"}{game.sizeGb ? <><br />{game.sizeGb} GB</> : null}</span>
           <div className="bx-barcode" />
         </div>
       </div>

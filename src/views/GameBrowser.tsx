@@ -8,6 +8,7 @@ import { HeroCarousel } from "../components/HeroCarousel";
 import { featuredGroup, filterGameGroups, groupGames, groupStats, nowPlayingGroups } from "../domain/duplicates";
 import { CLEARED_FILTER, hasActiveFilter } from "../domain/filter";
 import { PLATFORM_BY_ID } from "../domain/platforms";
+import { plural } from "../domain/plural";
 import { useLibrary } from "../state/library";
 import { useLibraryHydrated } from "../state/hydration";
 import { SkeletonGrid } from "../components/states";
@@ -142,7 +143,7 @@ export function GameBrowser({ scope }: { scope: "all" | "installed" }) {
           {mode !== "rails" && (
             <div className="result-toolbar" aria-busy={isUpdating}>
               <p className="muted" aria-live="polite">
-                Exibindo {rangeStart}–{rangeEnd} de {shown.length} jogos
+                Exibindo {rangeStart}–{rangeEnd} de {plural(shown.length, "jogo", "jogos")}
                 {isUpdating && <span className="updating"> · Atualizando…</span>}
               </p>
               {pageCount > 1 && (

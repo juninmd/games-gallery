@@ -1,6 +1,7 @@
 import { ImageDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { classifyDrop } from "../../domain/drop";
+import { plural } from "../../domain/plural";
 import { planRomImport } from "../../domain/scan/plan";
 import { importCoverFile } from "../../platform/covers";
 import { isTauri } from "../../platform/runtime";
@@ -29,7 +30,7 @@ async function handleDrop(paths: string[]) {
       }
     }
   }
-  if (plan.ignored) notes.push(`${plan.ignored} arquivo(s) ignorado(s)`);
+  if (plan.ignored) notes.push(plural(plan.ignored, "arquivo ignorado", "arquivos ignorados"));
   if (notes.length) toast(notes.join(" · ").replace(/^./, (c) => c.toUpperCase()));
 }
 

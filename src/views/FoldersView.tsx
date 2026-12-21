@@ -2,6 +2,7 @@ import { Button } from "@juninmd/sonido";
 import { FolderSearch } from "lucide-react";
 import { useState } from "react";
 import { ScanResults } from "../components/ScanResults";
+import { plural } from "../domain/plural";
 import { scanRoms } from "../domain/scan/classify";
 import { scanEpicMetadata } from "../domain/scan/epic";
 import { type ImportItem, planEpicImport, planRomImport, planSteamImport } from "../domain/scan/plan";
@@ -40,7 +41,7 @@ function scanRomFiles(listing: FolderListing, games: Game[]) {
   const { roms, skipped } = scanRoms(listing.files);
   const ambiguous = skipped.filter((s) => s.reason === "ambiguous").length;
   const notes: string[] = [];
-  if (ambiguous) notes.push(`${ambiguous} arquivo(s) .iso/.bin/.chd/.zip ignorados: ponha cada plataforma numa subpasta com nome conhecido (ps2, psx, snes, gc…).`);
+  if (ambiguous) notes.push(`${plural(ambiguous, "arquivo", "arquivos")} .iso/.bin/.chd/.zip ignorados: ponha cada plataforma numa subpasta com nome conhecido (ps2, psx, snes, gc…).`);
   return { items: planRomImport(roms, games, (rel) => storedPath(listing, rel)), notes };
 }
 
@@ -63,7 +64,7 @@ export function FoldersView() {
       // Read after the dialog/walk: the library may have changed while they were open.
       const games = useLibrary.getState().games;
       const r = kind === "roms" ? scanRomFiles(listing, games) : kind === "epic" ? await scanEpic(listing, games) : await scanGames(listing, games);
-      if (listing.unreadable) r.notes.push(`${listing.unreadable} pasta(s) sem permissão de leitura foram puladas.`);
+      if (listing.unreadable) r.notes.push(`${plural(listing.unreadable, "pasta sem permissão de leitura foi pulada", "pastas sem permissão de leitura foram puladas")}.`);
       if (listing.truncated) r.notes.push("Pasta muito grande: a leitura parou no limite de arquivos.");
       setPending({ id: Date.now(), kind, listing, ...r });
     } catch {
