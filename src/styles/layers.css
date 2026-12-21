@@ -1,0 +1,3 @@
+/* Imported first: Sonido ships in @layer since v3; ranking it above the app's layers keeps the
+   app's element resets (layer base) from stripping Sonido buttons, as when Sonido was unlayered. */
+@layer theme, base, legacy, components, utilities, sonido;
