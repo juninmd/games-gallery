@@ -1,0 +1,29 @@
+name: Comments Scan
+
+on:
+  issue_comment:
+    types: [created, edited]
+  issues:
+    types: [opened, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comments:
+    uses: juninmd/base-actions/.github/workflows/reusable-comments-scan.yml@main
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
