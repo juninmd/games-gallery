@@ -34,18 +34,18 @@ function BoardCard({ game, members, onMove }: {
         <button type="button" className="bcard-title" onClick={() => select(game.id)}>{game.title}</button>
         <div className="tags"><PlatformTag id={game.platformId} />{members.some((m) => m.installed) && <Badge tone="success">instalado</Badge>}</div>
         {members.length > 1 && <StoreChips members={members} />}
-        <Select
-          compact
-          hideLabel
-          id={statusSelectId(game.id)}
-          className="bcard-status"
-          label={`Status de ${game.title}`}
-          value={game.status}
-          options={STATUS_ORDER.map((status) => ({ value: status, label: STATUS_LABEL[status] }))}
-          onChange={(status) => onMove(game, status as PlayStatus, document.getElementById(statusSelectId(game.id)) ?? undefined)}
-          onDragStart={(e) => e.stopPropagation()}
-        />
       </div>
+      <Select
+        compact
+        hideLabel
+        id={statusSelectId(game.id)}
+        className="bcard-status"
+        label={`Status de ${game.title}`}
+        value={game.status}
+        options={STATUS_ORDER.map((status) => ({ value: status, label: STATUS_LABEL[status] }))}
+        onChange={(status) => onMove(game, status as PlayStatus, document.getElementById(statusSelectId(game.id)) ?? undefined)}
+        onDragStart={(e) => e.stopPropagation()}
+      />
     </article>
   );
 }
