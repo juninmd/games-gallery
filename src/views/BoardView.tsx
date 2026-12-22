@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Badge, burst, SearchField, Select } from "@juninmd/sonido";
+import { plural } from "../domain/plural";
 import { Cover } from "../components/Cover";
 import { PlatformTag } from "../components/Badges";
 import { StoreChips } from "../components/StoreChips";
@@ -120,7 +121,7 @@ export function BoardView() {
                 const game = games.find((item) => item.id === e.dataTransfer.getData("text/plain"));
                 if (game) move(game, status, false, { x: e.clientX, y: e.clientY });
               }}
-              aria-label={`${STATUS_LABEL[status]}: ${col.length} jogos`}
+              aria-label={`${STATUS_LABEL[status]}: ${plural(col.length, "jogo", "jogos")}`}
             >
               <h2>{STATUS_LABEL[status]} <small>{col.length}</small></h2>
               <div className="col-body">

@@ -31,7 +31,7 @@ const LIMITED = [
   "Ubisoft: o cache de posse é criptografado; os comprados vêm do login em Conexões (ainda não validado com conta real)",
   "Playnite: banco LiteDB, não lido",
   "Resgate de jogos grátis continua sendo feito por você na loja; o app só mostra a oferta",
-  "Identificação de ROM por hash (No-Intro/Redump): ainda usa pasta + extensão",
+  "Identificação de ROM: a plataforma vem da pasta e da extensão; o CRC32 contra o DAT só confere o arquivo depois",
 ];
 
 export function SettingsView() {
@@ -60,7 +60,7 @@ export function SettingsView() {
         <p className="muted small">Com um controle conectado: direcional/analógico move o foco, A abre, B volta e Start abre a paleta. Funciona com ou sem o modo TV.</p>
       </section>
       <section className="panel narrow">
-        <h3 aria-level={2}>Tema</h3>
+        <h3 aria-level={2}>Aparência</h3>
         <RadioGroup label="Tema" value={theme} onChange={setTheme} options={[{ value: "dark", label: "Escuro" }, { value: "light", label: "Claro" }]} />
       </section>
       <section className="panel narrow">

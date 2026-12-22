@@ -1,6 +1,7 @@
 import { Button, TextField } from "@juninmd/sonido";
 import { ImageDown, Save } from "lucide-react";
 import { useState } from "react";
+import { plural } from "../domain/plural";
 import { SGDB_KEY } from "../platform/steamGridDb";
 import { fetchMissingCovers, MAX_COVERS_PER_RUN, missingCovers } from "../state/covers";
 import { useLibrary } from "../state/library";
@@ -28,7 +29,7 @@ export function CoverSourceSettings() {
     setBusy(true);
     try {
       const { found, tried } = await fetchMissingCovers();
-      toast(`SteamGridDB: ${found} capas novas de ${tried} jogos`);
+      toast(`SteamGridDB: ${plural(found, "capa nova", "capas novas")} de ${plural(tried, "jogo", "jogos")}`);
     } catch (e) {
       toast(errorText(e));
     } finally {

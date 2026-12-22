@@ -1,3 +1,5 @@
+import { plural } from "./plural";
+import { PROVIDER_BY_ID } from "./providers";
 import { fold } from "./scan/fold";
 import type { EpicInstallRecord } from "./scan/epic";
 import { type ImportItem, planEpicImport, planSteamImport, planStoreImport } from "./scan/plan";
@@ -55,8 +57,10 @@ export function detectionSummary(detections: ProviderDetection[]): string {
   const available = detections.filter((d) => d.available);
   const total = available.reduce((n, d) => n + d.games.length, 0);
   if (!available.length) return "Nenhuma biblioteca local encontrada.";
-  const names = available.map((d) => `${d.providerId} (${d.games.length})`).join(", ");
-  return `${total} jogo(s) encontrados: ${names}.`;
+  const name = (d: ProviderDetection) => PROVIDER_BY_ID[d.providerId]?.name ?? d.providerId;
+  if (!total) return `Nenhum jogo encontrado nos launchers lidos: ${available.map(name).join(", ")}.`;
+  const names = available.filter((d) => d.games.length).map((d) => `${name(d)} (${d.games.length})`).join(", ");
+  return `${plural(total, "jogo encontrado", "jogos encontrados")}: ${names}.`;
 }
 
 /**

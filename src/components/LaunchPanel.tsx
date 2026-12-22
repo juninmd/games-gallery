@@ -66,7 +66,7 @@ function EmulationFields({ game }: { game: Game }) {
         options={options.map((e) => ({ value: e.id, label: `${e.name}${emulators[e.id] ? " ✓ instalado" : ""}` }))}
       />
       {chosen && !emulators[chosen.id] && (
-        <div className="inline">
+        <div className="inline-row">
           <Button variant="secondary" disabled={!!task} onClick={() => void installEmulator(chosen.id)}>
             <Download size={15} aria-hidden /> Instalar {chosen.name}
           </Button>

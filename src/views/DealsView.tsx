@@ -126,7 +126,7 @@ function AlertsSection() {
     <section className="section-group" aria-label="Alertas de preço">
       <div className="section-head"><h2>Alertas de preço ({hits.length} de {count} atingidos)</h2></div>
       {hits.length === 0 ? (
-        <p className="muted small">Nenhum dos {count} jogos com aviso chegou ao preço-alvo agora. Os avisos ficam só neste computador e são conferidos quando o app abre e quando você atualiza as ofertas.</p>
+        <p className="muted small">{count === 1 ? "O jogo com aviso não chegou" : `Nenhum dos ${count} jogos com aviso chegou`} ao preço-alvo agora. Os avisos ficam só neste computador e são conferidos quando o app abre e quando você atualiza as ofertas.</p>
       ) : (
         <ul className="plain">
           {hits.map((h) => (

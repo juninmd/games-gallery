@@ -1,9 +1,10 @@
 import { Button, TextField } from "@juninmd/sonido";
 import { Bookmark, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { groupGames } from "../domain/duplicates";
-import { gameMatcher, hasActiveFilter } from "../domain/filter";
+import { countMatchingGroups, groupGames } from "../domain/duplicates";
+import { hasActiveFilter } from "../domain/filter";
 import { filterFromSearch } from "../domain/filterUrl";
+import { plural } from "../domain/plural";
 import { MAX_VIEW_NAME } from "../domain/savedViews";
 import { useLibrary } from "../state/library";
 import { openSavedView, useSavedViews } from "../state/savedViews";
@@ -21,8 +22,9 @@ export function SavedViews() {
   const counts = useMemo(() => {
     const groups = groupGames(games);
     return new Map(views.map((v) => {
-      const match = gameMatcher(filterFromSearch(v.search, VIEWS).filter);
-      return [v.id, groups.filter((g) => match(g.primary)).length];
+      const { view, filter: saved } = filterFromSearch(v.search, VIEWS);
+      const scoped = view === "installed" ? { ...saved, installedOnly: true } : saved;
+      return [v.id, countMatchingGroups(groups, scoped)];
     }));
   }, [views, games]);
 
@@ -37,7 +39,7 @@ export function SavedViews() {
 
   return (
     <>
-      <button type="button" className="bar-btn" popoverTarget="saved-views" aria-label={`Minhas visões${views.length ? `, ${views.length} salvas` : ""}`}>
+      <button type="button" className="bar-btn" popoverTarget="saved-views" aria-label={`Minhas visões${views.length ? `, ${plural(views.length, "salva", "salvas")}` : ""}`}>
         <Bookmark size={14} aria-hidden /> Visões{views.length > 0 && <span className="bar-count">{views.length}</span>}
       </button>
       <div id="saved-views" popover="auto" role="dialog" className="filters-panel saved-views" aria-label="Minhas visões">

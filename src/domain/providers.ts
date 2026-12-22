@@ -21,7 +21,7 @@ export const PROVIDERS: Provider[] = [
   { id: "xbl", name: "Xbox Live / Game Pass", kind: "console-service", color: "#2f9e44", platforms: ["x360", "xone", "xsx"], importMethod: "oauth", importNote: "Conta Microsoft (XSTS) → títulos jogados e achievements" },
   { id: "nintendo", name: "Nintendo eShop / Switch Online", kind: "console-service", color: "#e60012", platforms: ["switch", "wiiu", "3ds"], importMethod: "manual", importNote: "Sem API pública; cadastro manual ou base de títulos da comunidade" },
   { id: "physical", name: "Coleção física", kind: "local", color: "#d1a05a", platforms: [], importMethod: "manual", importNote: "Discos e cartuchos cadastrados à mão (scan de código de barras: fase 2)" },
-  { id: "roms", name: "Biblioteca de ROMs/ISOs", kind: "local", color: "#9b7bd6", platforms: [], importMethod: "local-scan", importNote: "Varre a pasta de ROMs, identifica por hash (No-Intro/Redump) e busca capas" },
+  { id: "roms", name: "Biblioteca de ROMs/ISOs", kind: "local", color: "#9b7bd6", platforms: [], importMethod: "local-scan", importNote: "Varre a pasta de ROMs por pasta e extensão, busca capas e confere o CRC32 com um DAT (No-Intro/Redump)" },
 ];
 
 export const PROVIDER_BY_ID: Record<string, Provider> = Object.fromEntries(

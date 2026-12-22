@@ -31,7 +31,7 @@ export function InstallScript() {
   };
 
   return (
-    <div className="inline install-script">
+    <div className="inline-row install-script">
       <Select label="Gerenciador de pacotes" value={manager} onChange={(v) => setManager(v as Manager)} options={MANAGERS.map((m) => ({ value: m, label: MANAGER_LABEL[m] }))} />
       <Button variant="secondary" disabled={!ready.length} onClick={copy}>
         <ClipboardList size={14} aria-hidden /> Copiar script dos que faltam ({ready.length})

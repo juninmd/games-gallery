@@ -1,5 +1,6 @@
 import { Button, Dialog } from "@juninmd/sonido";
 import { CONSOLE_SHEETS, KIND_LABEL } from "../domain/consoleCatalog";
+import { plural } from "../domain/plural";
 import type { Platform } from "../domain/types";
 
 interface Props {
@@ -23,7 +24,7 @@ export function ConsoleSheet({ platform, games, onClose, onBrowse }: Props) {
       footer={platform && (
         <>
           <Button variant="secondary" onClick={onClose}>Fechar</Button>
-          <Button onClick={() => onBrowse(platform.id)}>{games ? `Ver ${games} jogos` : "Abrir na biblioteca"}</Button>
+          <Button onClick={() => onBrowse(platform.id)}>{games ? `Ver ${plural(games, "jogo", "jogos")}` : "Abrir na biblioteca"}</Button>
         </>
       )}
     >

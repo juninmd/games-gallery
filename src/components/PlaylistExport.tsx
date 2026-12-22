@@ -2,6 +2,7 @@ import { Button } from "@juninmd/sonido";
 import { ListMusic } from "lucide-react";
 import { useMemo } from "react";
 import { buildPlaylists } from "../domain/playlist";
+import { plural } from "../domain/plural";
 import { saveFiles } from "../platform/exportFiles";
 import { useLibrary } from "../state/library";
 import { useUi } from "../state/ui";
@@ -16,18 +17,18 @@ export function PlaylistExport() {
     try {
       const renamed = await saveFiles(files);
       if (renamed === null) return;
-      toast(`${files.length} playlist(s) exportada(s): ${count} jogos${renamed ? `; ${renamed} já existia(m) e foi(ram) salva(s) como “(gallery)”` : ""}`);
+      toast(`${plural(files.length, "playlist exportada", "playlists exportadas")}: ${plural(count, "jogo", "jogos")}${renamed ? `; ${plural(renamed, "já existia e foi salva", "já existiam e foram salvas")} como “(gallery)”` : ""}`);
     } catch (e) {
       toast(`Falha ao exportar: ${String(e)}`);
     }
   };
 
   return (
-    <div className="inline">
+    <div className="inline-row">
       <Button variant="secondary" disabled={!files.length} onClick={run}>
         <ListMusic size={14} aria-hidden /> Exportar playlists (.lpl)
       </Button>
-      <span className="muted small">{files.length ? `${count} jogos em ${files.length} plataformas` : "Nenhuma ROM com caminho definido"}</span>
+      <span className="muted small">{files.length ? `${plural(count, "jogo", "jogos")} em ${plural(files.length, "plataforma", "plataformas")}` : "Nenhuma ROM com caminho definido"}</span>
     </div>
   );
 }

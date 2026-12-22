@@ -1,3 +1,4 @@
+import { plural } from "../domain/plural";
 import { combineDetections, mergeDetections } from "../domain/detect";
 import { planStoreImport } from "../domain/scan/plan";
 import type { ProviderDetection } from "../domain/types";
@@ -32,7 +33,7 @@ export const accountActions = (set: Set, get: Get): Pick<LibraryState, "syncWind
       const items = planStoreImport(store, games, get().games).filter((i) => i.kind !== "same");
       if (items.length) get().importItems(items, { kind: "games", name: `Conta ${name}` });
       set((s) => ({ providers: { ...s.providers, [store]: { connected: true, lastSync: new Date().toISOString(), source: merged[0]?.source ?? `Conta ${name}` } } }));
-      toast(`${name}: ${games.length} jogos na conta (${games.filter((g) => g.installed).length} instalados).`);
+      toast(`${name}: ${plural(games.length, "jogo", "jogos")} na conta (${plural(games.filter((g) => g.installed).length, "instalado", "instalados")}).`);
     } catch (e) {
       toast(`${name}: ${errorText(e)}`);
     } finally {
@@ -45,14 +46,14 @@ export const accountActions = (set: Set, get: Get): Pick<LibraryState, "syncWind
     tasks.start(key, "Lendo a biblioteca da conta Amazon Games");
     try {
       const remote = await importAmazonAccount(pastedUrl, device, undefined, toast);
-      tasks.update(key, { progress: 70, detail: `${remote.length} jogos na conta` });
+      tasks.update(key, { progress: 70, detail: `${plural(remote.length, "jogo", "jogos")} na conta` });
       const local = nativeAvailable() ? (await detectLibraries()).filter((d) => d.providerId === "amazon") : [];
       const merged = combineDetections([...local, { providerId: "amazon", source: "Conta Amazon Games", available: true, games: remote }]);
       const games = merged.flatMap((d) => d.games);
       const items = planStoreImport("amazon", games, get().games).filter((i) => i.kind !== "same");
       if (items.length) get().importItems(items, { kind: "games", name: "Conta Amazon Games" });
       set((s) => ({ providers: { ...s.providers, amazon: { connected: true, lastSync: new Date().toISOString(), source: merged[0]?.source ?? "Conta Amazon Games" } } }));
-      toast(`Amazon Games: ${games.length} jogos na conta (${games.filter((g) => g.installed).length} instalados).`);
+      toast(`Amazon Games: ${plural(games.length, "jogo", "jogos")} na conta (${plural(games.filter((g) => g.installed).length, "instalado", "instalados")}).`);
     } catch (e) {
       toast(`Amazon Games: ${errorText(e)}`);
     } finally {
@@ -70,7 +71,7 @@ export const accountActions = (set: Set, get: Get): Pick<LibraryState, "syncWind
       const items = planStoreImport("epic", merged, get().games).filter((i) => i.kind !== "same");
       if (items.length) get().importItems(items, { kind: "games", name: "Conta Epic" });
       set((s) => ({ providers: { ...s.providers, epic: { connected: true, lastSync: new Date().toISOString(), source: "Conta Epic + manifests .item" } } }));
-      toast(`Epic: ${merged.length} jogos na conta (${merged.filter((g) => g.installed).length} instalados).`);
+      toast(`Epic: ${plural(merged.length, "jogo", "jogos")} na conta (${plural(merged.filter((g) => g.installed).length, "instalado", "instalados")}).`);
     } catch (e) {
       toast(`Epic: ${errorText(e)}`);
     } finally {
@@ -80,7 +81,7 @@ export const accountActions = (set: Set, get: Get): Pick<LibraryState, "syncWind
   syncSteamApi: async () => {
     const { steamId, steamKey, steamToken } = useSecrets.getState();
     if (!isValidSteamId(steamId) || !isValidSteamKey(steamKey)) {
-      toast("Informe o SteamID64 e a chave da Steam Web API em Ajustes.");
+      toast("Informe o SteamID64 e a chave da Steam Web API em Conexões.");
       return;
     }
     const key = "sync:steam-api";
@@ -88,7 +89,7 @@ export const accountActions = (set: Set, get: Get): Pick<LibraryState, "syncWind
     tasks.start(key, "Sincronizando Steam Web API");
     try {
       const remote = await fetchOwnedGames(steamId, steamKey);
-      tasks.update(key, { progress: 60, detail: `${remote.length} jogos na conta` });
+      tasks.update(key, { progress: 60, detail: `${plural(remote.length, "jogo", "jogos")} na conta` });
       const local = nativeAvailable() ? (await detectLibraries()).filter((d) => d.providerId === "steam") : [];
       const localGames = local.flatMap((d) => d.games);
       const owned = mergeDetections(localGames, remote);
@@ -116,7 +117,7 @@ export const accountActions = (set: Set, get: Get): Pick<LibraryState, "syncWind
       }));
       tasks.update(key, { progress: 100 });
       const familyNote = family.length ? `, ${family.length} da Família Steam` : "";
-      toast(`Steam: ${owned.length} jogos na conta (${owned.filter((g) => g.installed).length} instalados${familyNote}).`);
+      toast(`Steam: ${plural(owned.length, "jogo", "jogos")} na conta (${plural(owned.filter((g) => g.installed).length, "instalado", "instalados")}${familyNote}).`);
     } catch (e) {
       toast(`Steam Web API: ${errorText(e)}`);
     } finally {
