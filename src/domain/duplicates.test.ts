@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyShared, duplicateKey, featuredGroup, filterGameGroups, groupGames, groupStats, nowPlayingGroups, pickBacklog, siblingsOf, totalHours } from "./duplicates";
+import { applyShared, countMatchingGroups, duplicateKey, featuredGroup, filterGameGroups, groupGames, groupStats, nowPlayingGroups, pickBacklog, siblingsOf, totalHours } from "./duplicates";
 import { EMPTY_FILTER } from "./filter";
 import type { Game } from "./types";
 
@@ -96,6 +96,16 @@ describe("filterGameGroups", () => {
     // Hades: 12h on Steam + 10h on GOG = 22h, more than Beta's 20h, though no single store beats it
     expect(filterGameGroups(lib, { ...EMPTY_FILTER, sort: "playtime" }).map((x) => x.primary.title)).toEqual(["Hades™", "Beta"]);
   });
+
+  it("counts matched groups the same way, including non-primary stores and multi-store only", () => {
+    const lib = [...hades, g({ id: "solo", title: "Solo", providerId: "steam" })];
+    const groups = groupGames(lib);
+    // h-gog is not the primary (h-epic is); the saved-view count must still see it.
+    expect(countMatchingGroups(groups, { ...EMPTY_FILTER, providerIds: ["gog"] })).toBe(1);
+    expect(countMatchingGroups(groups, { ...EMPTY_FILTER, providerIds: ["steam"] })).toBe(2);
+    expect(countMatchingGroups(groups, { ...EMPTY_FILTER, multiStoreOnly: true })).toBe(1);
+    expect(countMatchingGroups(groups, { ...EMPTY_FILTER, query: "nothing" })).toBe(0);
+  });
 });
 
 describe("groupStats", () => {
@@ -133,6 +143,17 @@ describe("applyShared", () => {
     expect(wish.find((x) => x.id === "h-epic")).toMatchObject({ owned: true, installed: true, status: "backlog" });
     const local = applyShared(hades, "h-steam", { installed: true, storeId: "x" });
     expect(local.find((x) => x.id === "h-gog")!.installed).toBe(false);
+  });
+
+  it("clears owned, installed and loan from a copy moved to wishlist", () => {
+    const loaned = {
+      ...g({ id: "p", title: "Okami", providerId: "physical", platformId: "ps2" }),
+      installed: true,
+      loan: { to: "Ana", since: "2026-11-01T00:00:00.000Z" },
+    };
+    expect(applyShared([loaned], "p", { status: "wishlist" })[0]).toMatchObject({
+      status: "wishlist", owned: false, installed: false, loan: undefined,
+    });
   });
 
   it("only touches the one game when it has no other store", () => {
