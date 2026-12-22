@@ -190,9 +190,10 @@ export function planStoreImport(providerId: string, entries: DetectedEntry[], ga
     seen.add(entry.storeId);
     const hit = byStoreId.get(entry.storeId) ?? byTitle.get(fold(title));
     const size = entry.sizeGb === undefined ? {} : { sizeGb: entry.sizeGb };
-    const playtime = entry.playtimeH === undefined ? {} : { playtimeH: entry.playtimeH };
     if (hit) {
-      const same = hit.owned && hit.installed === entry.installed && (entry.sizeGb === undefined || hit.sizeGb === entry.sizeGb);
+      // The store only adds hours: sessions counted here or typed by hand may already be ahead of it.
+      const playtime = (entry.playtimeH ?? 0) > hit.playtimeH ? { playtimeH: entry.playtimeH } : {};
+      const same = hit.owned && hit.installed === entry.installed && !("playtimeH" in playtime) && (entry.sizeGb === undefined || hit.sizeGb === entry.sizeGb);
       out.push({
         key: `${providerId}:${entry.storeId}`,
         kind: same ? "same" : "link",
@@ -200,7 +201,7 @@ export function planStoreImport(providerId: string, entries: DetectedEntry[], ga
         platformId: hit.platformId,
         gameId: hit.id,
         // A newly installed game adopts the local id: launch URIs need it, and an account id (space/offer uuid) may differ.
-        patch: { owned: true, installed: entry.installed, ...(hit.storeId && !(entry.installed && !hit.installed) ? {} : { storeId: entry.storeId }), ...size, ...playtime },
+        patch: { ...ownedPatch(hit), installed: entry.installed, ...(hit.storeId && !(entry.installed && !hit.installed) ? {} : { storeId: entry.storeId }), ...size, ...playtime },
       });
       continue;
     }

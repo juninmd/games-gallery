@@ -69,29 +69,30 @@ describe("classifyRom", () => {
 });
 
 describe("scanRoms", () => {
-  it("collapses multi-disc dumps into one game and reports skips", () => {
+  it("keeps every disc so the plan can offer them as versions, and reports skips", () => {
     const { roms, skipped } = scanRoms([
       "r/psx/FF7 (Disc 1).cue", "r/psx/FF7 (Disc 1).bin", "r/psx/FF7 (Disc 2).cue",
       "r/unknown/mystery.iso", "r/gba/Metroid Fusion (USA).gba",
     ]);
-    expect(roms.map((r) => `${r.platformId}:${r.title}`).sort()).toEqual(["gba:Metroid Fusion", "ps1:FF7"]);
+    expect(roms.map((r) => `${r.platformId}:${r.title}`).sort()).toEqual(["gba:Metroid Fusion", "ps1:FF7", "ps1:FF7"]);
+    expect(planRomImport(roms, [], (rel) => rel).map((i) => [i.title, i.variants])).toEqual([["Metroid Fusion", 1], ["FF7", 2]]);
     expect(skipped).toEqual([{ path: "r/psx/FF7 (Disc 1).bin", reason: "companion" }, { path: "r/unknown/mystery.iso", reason: "ambiguous" }]);
   });
 
-  it("keeps cue/bin companion detection and disc deduplication in a flat folder", () => {
+  it("keeps cue/bin companion detection for every disc in a flat folder", () => {
     const { roms, skipped } = scanRoms([
       "r/psx/FF7 (Disc 2).bin", "r/psx/FF7 (Disc 2).cue",
       "r/psx/FF7 (Disc 1).bin", "r/psx/FF7 (Disc 1).cue",
       "r/psx/Other.bin", "r/psx/Other.cue",
     ]);
-    expect(roms.map((r) => r.title)).toEqual(["FF7", "Other"]);
+    expect(roms.map((r) => r.title)).toEqual(["FF7", "FF7", "Other"]);
     expect(skipped.map((s) => s.reason)).toEqual(["companion", "companion", "companion"]);
   });
 
   it("preindexes cue presence per folder without treating unrelated bin files as companions", () => {
     const looseBins = Array.from({ length: 500 }, (_, i) => `r/psx/no-sheet/Track (Disc ${i + 1}).bin`);
     const { roms, skipped } = scanRoms([...looseBins, "r/psx/with-sheet/Game.bin", "r/psx/with-sheet/Game.cue"]);
-    expect(roms.map((rom) => rom.title)).toEqual(["Track", "Game"]);
+    expect(planRomImport(roms, [], (rel) => rel).map((i) => i.title)).toEqual(["Track", "Game"]);
     expect(skipped).toEqual([{ path: "r/psx/with-sheet/Game.bin", reason: "companion" }]);
   });
 });
@@ -203,7 +204,30 @@ describe("review regressions", () => {
 
   it("collapses titles that differ only by accents or punctuation", () => {
     const { roms } = scanRoms(["r/gb/Pokémon Red.gb", "r/gb/Pokemon Red.gb", "r/nes/Mega-Man 2.nes", "r/nes/Mega Man 2.nes"]);
-    expect(roms).toHaveLength(2);
+    expect(planRomImport(roms, [], abs)).toHaveLength(2);
+  });
+
+  it("offers every region found in a folder scan as a version of one game", () => {
+    const { roms } = scanRoms(["r/snes/Zelda (Europe).sfc", "r/snes/Zelda (Japan).sfc", "r/snes/Zelda (USA).sfc"]);
+    const items = planRomImport(roms, [], abs);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.game?.romVariants?.map((v) => v.label)).toEqual(["Europe", "Japan", "USA"]);
+  });
+
+  it("turns a wishlist game into a backlog one when a store proves it is owned", () => {
+    const wish = game({ id: "w", title: "Gog Quest", platformId: "pc", providerId: "gog", status: "wishlist", owned: false });
+    const [item] = planStoreImport("gog", [{ storeId: "1", title: "Gog Quest", installed: true }], [wish]);
+    // Loading the library derives "owned" from the status, so a leftover wishlist undoes the import.
+    expect(item!.patch).toMatchObject({ owned: true, installed: true, status: "backlog" });
+  });
+
+  it("brings newer store hours on a re-sync, but never lowers the hours already counted", () => {
+    const own = game({ id: "h", title: "Hades", platformId: "pc", providerId: "steam", storeId: "1145360", playtimeH: 10 });
+    const sync = (playtimeH: number) => planStoreImport("steam", [{ storeId: "1145360", title: "Hades", installed: false, playtimeH }], [own])[0]!;
+    expect(sync(12)).toMatchObject({ kind: "link", patch: { playtimeH: 12 } });
+    expect(sync(10).kind).toBe("same");
+    expect(sync(8).kind).toBe("same");
+    expect(sync(8).patch).not.toHaveProperty("playtimeH");
   });
 
   it("imports a Steam app once even when two libraries hold it, and skips tools", () => {
