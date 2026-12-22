@@ -7,6 +7,7 @@ import {
   emulatorUninstall,
   nativeAvailable,
   onEmulatorOutput,
+  type InstallOutcome,
   type InstallRequest,
 } from "../platform/native";
 import { isTauri } from "../platform/runtime";
@@ -21,6 +22,9 @@ type EmulatorActions = Pick<LibraryState, "installEmulator" | "uninstallEmulator
 
 const toast = (msg: string) => useUi.getState().toast(msg);
 const MANAGER_FOR_OS = { windows: "winget", macos: "brew", linux: "flatpak" } as const;
+
+/** `cancelEmulator` already told the user; a run that finished before the kill still counts as done. */
+const stoppedByUser = (outcome: InstallOutcome) => outcome.cancelled && outcome.code !== 0;
 
 /** Package-manager install/uninstall and on-disk detection of emulators (real commands, streamed output). */
 export const emulatorActions = (set: Set, get: Get): EmulatorActions => ({
@@ -53,6 +57,7 @@ export const emulatorActions = (set: Set, get: Get): EmulatorActions => ({
     try {
       tasks.update(taskKey, { progress: 5, detail: chosen.command });
       const outcome = await emulatorInstall(request);
+      if (stoppedByUser(outcome)) return;
       if (outcome.code !== 0) {
         toast(`${emulator.name}: ${chosen.label} terminou com código ${outcome.code}. Veja as linhas acima.`);
         return;
@@ -90,6 +95,7 @@ export const emulatorActions = (set: Set, get: Get): EmulatorActions => ({
     });
     try {
       const outcome = await emulatorUninstall({ id, manager: chosen.manager, package: chosen.package, cask: chosen.cask });
+      if (stoppedByUser(outcome)) return;
       if (outcome.code !== 0) {
         toast(`${emulator.name}: remoção terminou com código ${outcome.code}.`);
         return;

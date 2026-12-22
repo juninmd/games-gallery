@@ -190,8 +190,9 @@ fn remove_pid(map: &mut HashMap<String, u32>, id: &str, pid: u32) -> bool {
 
 #[tauri::command]
 pub fn emulator_cancel(running: tauri::State<Running>, id: String) -> bool {
-    let pid = running.0.lock().ok().and_then(|map| map.get(&id).copied());
-    let Some(pid) = pid else { return false };
+    // Held until the entry is gone: the runner checks it as soon as the process dies to tell a stop from a failure.
+    let Ok(mut map) = running.0.lock() else { return false };
+    let Some(pid) = map.get(&id).copied() else { return false };
     let sent = {
         #[cfg(windows)]
         {
@@ -206,9 +207,7 @@ pub fn emulator_cancel(running: tauri::State<Running>, id: String) -> bool {
         }
     };
     if sent {
-        if let Ok(mut map) = running.0.lock() {
-            remove_pid(&mut map, &id, pid);
-        }
+        remove_pid(&mut map, &id, pid);
     }
     sent
 }
