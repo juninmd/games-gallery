@@ -18,6 +18,7 @@ import { psnActions } from "./libraryPsn";
 import { accountActions } from "./libraryAccounts";
 import { initialLibrary, mergeLibrary, migrateLibrary, type ScanRecord, type Settings } from "./libraryPersistence";
 import { errorText } from "../domain/guards";
+import { uninstallUriOf } from "../domain/uninstall";
 
 export type { ProviderState } from "../domain/types";
 export type { ScanRecord } from "./libraryPersistence";
@@ -141,19 +142,14 @@ export const useLibrary = create<LibraryState>()(
       uninstallGame: async (id) => {
         const game = get().games.find((g) => g.id === id);
         if (!game) return;
-        const provider = PROVIDER_BY_ID[game.providerId];
-        if (game.platformId !== "pc" || !provider?.uninstallUri) {
+        const uri = uninstallUriOf(game);
+        if (!uri) {
           get().patchGame(id, { installed: false });
           toast(`${game.title} marcado como não instalado`);
           return;
         }
-        const storeId = game.storeId ?? (game.steamAppId ? String(game.steamAppId) : undefined);
-        if (!storeId) {
-          get().patchGame(id, { installed: false });
-          return;
-        }
-        const result = await openStore(provider.uninstallUri.replace("{id}", storeId));
-        toast(result.ok ? `Desinstalação aberta no ${provider.name}` : result.error);
+        const result = await openStore(uri);
+        toast(result.ok ? `Desinstalação aberta no ${PROVIDER_BY_ID[game.providerId]!.name}` : result.error);
       },
 
       ...emulatorActions(set, get),
@@ -174,7 +170,9 @@ export const useLibrary = create<LibraryState>()(
       },
       reset: () => {
         useTasks.getState().cancelAll();
-        set(initialLibrary());
+        // Folders and emulators describe this computer, not the library being cleared.
+        const { emulators, emulatorPaths, settings } = get();
+        set({ ...initialLibrary(), emulators, emulatorPaths, settings });
       },
     }),
     {

@@ -53,6 +53,16 @@ describe("restore and reset", () => {
     expect(library().games).toEqual([]);
     expect(useTasks.getState().tasks).toEqual({});
   });
+
+  it("reset keeps the folders and the emulators found on disk: only games and history are the user's to clear", () => {
+    library().setSettings({ romsDir: "D:/ROMs", emulatorsDir: "D:/Emus" });
+    useLibrary.setState({ emulators: { mesen: true }, emulatorPaths: { mesen: "D:/Emus/Mesen.exe" } });
+    library().reset();
+    expect(library().settings).toEqual({ romsDir: "D:/ROMs", emulatorsDir: "D:/Emus" });
+    expect(library().emulatorPaths).toEqual({ mesen: "D:/Emus/Mesen.exe" });
+    expect(library().emulators).toEqual({ mesen: true });
+    useLibrary.setState({ emulators: {}, emulatorPaths: {}, settings: { romsDir: "", emulatorsDir: "" } });
+  });
 });
 
 describe("install / uninstall follow the real target", () => {
