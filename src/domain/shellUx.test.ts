@@ -41,15 +41,15 @@ describe("filter URL", () => {
 
   it("drops hostile or unknown values instead of trusting the URL", () => {
     const long = "x".repeat(101);
-    const { view, filter } = filterFromSearch(`?view=__proto__&status=evil&sort=drop&q=${long}&store=a,a,,b&installed=true`, VIEWS);
+    const { view, filter } = filterFromSearch(`?view=__proto__&status=evil&sort=drop&q=${long}&store=gog,gog,,nope,constructor,steam&platform=constructor&installed=true`, VIEWS);
     expect(view).toBeNull();
-    expect(filter).toEqual({ ...EMPTY_FILTER, providerIds: ["a", "b"] });
+    expect(filter).toEqual({ ...EMPTY_FILTER, providerIds: ["gog", "steam"] });
   });
 
   it("deduplicates repeated stores before applying the store cap", () => {
-    const repeated = Array(30).fill("a").join(",");
+    const repeated = Array(30).fill("ea").join(",");
     const { filter } = filterFromSearch(`?store=${repeated},gog`, VIEWS);
-    expect(filter.providerIds).toEqual(["a", "gog"]);
+    expect(filter.providerIds).toEqual(["ea", "gog"]);
   });
 });
 

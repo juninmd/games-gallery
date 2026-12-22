@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { View } from "../../state/ui";
 import { viewTitle } from "../nav";
+import { isTypingOutsideDialog } from "./focus";
 
 /**
  * Client-side navigation never moves focus: after a screen change, title the window and
@@ -15,6 +16,8 @@ export function useViewFocus(view: View, stage: RefObject<HTMLElement | null>) {
     // Focus still inside the stage (e.g. on the Central tabs that survive the switch): keep it there.
     if (!root || root.contains(document.activeElement)) return;
     const focusHeading = () => {
+      // Searching from another screen opens the library mid-word: the rest of the word belongs to the field.
+      if (isTypingOutsideDialog(document.activeElement as HTMLElement | null)) return true;
       const h1 = root.querySelector("h1");
       if (!h1) return false;
       h1.tabIndex = -1;

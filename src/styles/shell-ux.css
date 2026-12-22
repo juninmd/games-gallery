@@ -3,7 +3,8 @@
 .app[data-frame="custom"] { --titlebar-h: 34px; }
 
 /* ---------- custom title bar (desktop): Sonido TitleBar, placed in sonido-bridge.css ---------- */
-.app[data-frame="custom"] .main { margin-top: var(--titlebar-h); height: calc(100% - var(--titlebar-h)); }
+/* Padding, not a margin on .main: that one collapses through the page and adds a second scrollbar. */
+.app[data-frame="custom"] { padding-top: var(--titlebar-h); }
 
 /* ---------- side rail (>= 768px) ---------- */
 .app[data-layout="sidebar"] .main { padding-left: calc(var(--rail-w) + clamp(12px, 2vw, 28px)); padding-bottom: 48px; }

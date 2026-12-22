@@ -1,4 +1,6 @@
 import { EMPTY_FILTER, type GameFilter, type SortKey } from "./filter";
+import { PLATFORM_BY_ID } from "./platforms";
+import { PROVIDER_BY_ID } from "./providers";
 import { STATUS_ORDER } from "./status";
 
 const SORT_KEYS: readonly SortKey[] = ["title", "year", "playtime", "rating"];
@@ -29,12 +31,13 @@ export function filterFromSearch<V extends string>(search: string, views: readon
   const view = views.find((v) => v === p.get("view")) ?? null;
   const status = STATUS_ORDER.find((s) => s === p.get("status")) ?? null;
   const sort = SORT_KEYS.find((s) => s === p.get("sort")) ?? EMPTY_FILTER.sort;
-  const stores = [...new Set((text(p.get("store")) ?? "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, MAX_STORES);
+  const stores = [...new Set((text(p.get("store")) ?? "").split(",").map((s) => s.trim()).filter((s) => Object.hasOwn(PROVIDER_BY_ID, s)))].slice(0, MAX_STORES);
+  const platform = text(p.get("platform"));
   const filter: GameFilter = {
     ...EMPTY_FILTER,
     query: text(p.get("q")) ?? "",
     providerIds: stores,
-    platformId: text(p.get("platform")),
+    platformId: platform && Object.hasOwn(PLATFORM_BY_ID, platform) ? platform : null,
     status,
     tag: text(p.get("tag")),
     sort,

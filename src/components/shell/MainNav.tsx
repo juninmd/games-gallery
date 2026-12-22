@@ -7,10 +7,8 @@ import { useUi, type View } from "../../state/ui";
 import { useUpdates } from "../../state/updates";
 import { CENTRAL_VIEWS, DOCK_GROUPS, DOCK_ITEMS, isCentral } from "../nav";
 import { withViewTransition } from "./ambient";
+import { centerCurrent, isTyping } from "./focus";
 import { useShellLayout } from "./useShellLayout";
-
-const isTyping = (el: EventTarget | null) =>
-  el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
 /** The Central reopens on the system screen used last. */
 let lastCentral: View = "connections";
@@ -53,6 +51,10 @@ export function MainNav() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // The phone dock scrolls: a screen opened by link, palette or key must show its own item.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `current` is what moves the marked item.
+  useEffect(() => { if (layout === "tabs") centerCurrent(document.querySelector(".sn-dock")); }, [layout, current]);
 
   const label = (view: View, text: string) => (view === "connections" ? `Central: ${CENTRAL_VIEWS.length} telas do sistema` : text);
 
