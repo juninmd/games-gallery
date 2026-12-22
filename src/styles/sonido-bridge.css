@@ -24,6 +24,8 @@
 
 /* Nine 44px dock items need ~500px: on narrower phones the dock scrolls instead of clipping Central. */
 .sn-dock { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+/* The decorative ring is laid over the content, so it would slide away with the items; the real border stays. */
+.sn-dock::before { display: none; }
 
 /* Compact toolbar select: the label is announced, not shown. */
 .bar-select .sn-field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -1,4 +1,3 @@
-import { fold } from "./fold";
 import { AMBIGUOUS_EXT, FOLDER_ALIAS, UNIQUE_EXT, foldFolder } from "./platformMap";
 
 export interface FoundRom {
@@ -64,7 +63,7 @@ function classifyRomKnownCuePresence(path: string, siblings: string[], cueOrGdiP
   return title ? { rom: { path, platformId, title, baseName } } : null;
 }
 
-/** Multi-disc dumps collapse into one entry: "(Disc 2)" and friends are stripped by cleanTitle. */
+/** Every ROM file, discs and regions included: `planRomImport` groups them into one game with versions. */
 export function scanRoms(files: string[]): { roms: FoundRom[]; skipped: Skip[] } {
   const byDir = new Map<string, string[]>();
   const dirsWithCueOrGdi = new Set<string>();
@@ -78,7 +77,6 @@ export function scanRoms(files: string[]): { roms: FoundRom[]; skipped: Skip[] }
     const ext = extOf(filename);
     if (ext === "cue" || ext === "gdi") dirsWithCueOrGdi.add(dir);
   }
-  const seen = new Set<string>();
   const roms: FoundRom[] = [];
   const skipped: Skip[] = [];
   for (const path of [...files].sort()) {
@@ -90,9 +88,6 @@ export function scanRoms(files: string[]): { roms: FoundRom[]; skipped: Skip[] }
       skipped.push({ path, reason: r.skip });
       continue;
     }
-    const key = `${r.rom.platformId}:${fold(r.rom.title)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
     roms.push(r.rom);
   }
   return { roms, skipped };

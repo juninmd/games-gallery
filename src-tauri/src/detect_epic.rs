@@ -53,52 +53,96 @@ pub fn scan_epic() -> ProviderDetection {
     ProviderDetection::from_games("epic", "*.item (Epic Games Launcher)", games, None)
 }
 
-/// Legendary keeps its own installed.json with the games it deployed.
+/// Legendary keeps an installed.json of what it deployed; Heroic runs its own copy with a separate config.
 pub fn scan_legendary() -> ProviderDetection {
-    let path = home().join(".config").join("legendary").join("installed.json");
-    let Some(json) = read_json(&path) else {
+    let files = [
+        home().join(".config").join("legendary").join("installed.json"),
+        app_data().join("heroic").join("legendaryConfig").join("legendary").join("installed.json"),
+    ];
+    let found: Vec<Value> = files.iter().filter_map(|path| read_json(path)).collect();
+    if found.is_empty() {
         return ProviderDetection::unavailable("epic", "Legendary", "Legendary não está instalado (sem installed.json).");
-    };
-    let mut games = Vec::new();
-    if let Some(list) = json.get("games").and_then(|v| v.as_array()) {
-        for g in list {
-            let (Some(app_name), Some(title)) = (json_str(g, "app_name"), json_str(g, "title")) else { continue };
-            let install_path = json_str(g, "install_path");
-            games.push(DetectedGame {
-                store_id: app_name,
-                title,
-                size_gb: json_u64(g, "install_size").map(size_gb),
-                installed: install_path.is_some(),
-                install_path,
-                playtime_h: None,
-            });
-        }
     }
-    ProviderDetection::from_games("epic", "Legendary", games, None)
+    ProviderDetection::from_games("epic", "Legendary", found.iter().flat_map(legendary_games).collect(), None)
 }
 
-/// Heroic aggregates Epic/GOG/Amazon; each cache file is a JSON array of the accounts' games.
-/// Only entries with an install path are installed on this machine.
+/// installed.json is an object keyed by app name. DLC shares the base game's folder and is not a game.
+fn legendary_games(json: &Value) -> Vec<DetectedGame> {
+    let Some(entries) = json.as_object() else { return Vec::new() };
+    entries
+        .values()
+        .filter(|g| !g.get("is_dlc").and_then(Value::as_bool).unwrap_or(false))
+        .filter_map(|g| {
+            Some(DetectedGame {
+                store_id: json_str(g, "app_name")?,
+                title: json_str(g, "title")?,
+                size_gb: json_u64(g, "install_size").map(size_gb),
+                installed: true,
+                install_path: Some(json_str(g, "install_path")?),
+                playtime_h: None,
+            })
+        })
+        .collect()
+}
+
+/// Heroic caches each account's games; only the ones installed on this machine are read.
 pub fn scan_heroic(provider_id: &str, file: &str) -> ProviderDetection {
     let path = app_data().join("heroic").join("store_cache").join(file);
     let Some(json) = read_json(&path) else {
         return ProviderDetection::unavailable(provider_id, "Heroic store_cache", "Heroic não encontrado (sem store_cache).");
     };
-    let mut games = Vec::new();
-    if let Some(list) = json.as_array() {
-        for g in list {
-            let Some(title) = json_str(g, "title") else { continue };
-            let Some(install_path) = json_str(g, "install_path") else { continue };
-            let store_id = json_str(g, "app_name").or_else(|| json_str(g, "id")).unwrap_or_else(|| title.clone());
-            games.push(DetectedGame {
-                store_id,
-                title,
-                size_gb: json_u64(g, "install_size").map(size_gb),
+    ProviderDetection::from_games(provider_id, "Heroic store_cache", heroic_games(&json), None)
+}
+
+/// The list sits under "games" (GOG) or "library" (Amazon). `install_size` there is display text, so no size is read.
+fn heroic_games(json: &Value) -> Vec<DetectedGame> {
+    let list = ["games", "library"].iter().find_map(|key| json.get(key)?.as_array());
+    list.into_iter()
+        .flatten()
+        .filter(|g| g.get("is_installed").and_then(Value::as_bool).unwrap_or(false))
+        .filter_map(|g| {
+            Some(DetectedGame {
+                store_id: json_str(g, "app_name")?,
+                title: json_str(g, "title")?,
+                size_gb: None,
                 installed: true,
-                install_path: Some(install_path),
+                install_path: g.get("install").and_then(|i| json_str(i, "install_path")),
                 playtime_h: None,
-            });
-        }
+            })
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn summary(games: &[DetectedGame]) -> Vec<(&str, &str, Option<f64>)> {
+        games.iter().map(|g| (g.store_id.as_str(), g.title.as_str(), g.size_gb)).collect()
     }
-    ProviderDetection::from_games(provider_id, "Heroic store_cache", games, None)
+
+    #[test]
+    fn reads_the_installed_json_legendary_writes() {
+        // Real format: an object keyed by app name, DLC included.
+        let file = json!({
+            "Fortuna": { "app_name": "Fortuna", "title": "Fortuna Quest", "install_path": "/games/fortuna", "install_size": 2147483648u64, "is_dlc": false },
+            "FortunaDlc": { "app_name": "FortunaDlc", "title": "Fortuna Quest: Extra", "install_path": "/games/fortuna", "is_dlc": true },
+            "Broken": { "app_name": "Broken" }
+        });
+        assert_eq!(summary(&legendary_games(&file)), [("Fortuna", "Fortuna Quest", Some(2.0))]);
+        assert!(legendary_games(&json!({})).is_empty());
+        assert!(legendary_games(&json!([1, null])).is_empty());
+    }
+
+    #[test]
+    fn reads_the_store_cache_heroic_writes() {
+        let installed = json!({ "app_name": "1207", "title": "Gog Quest", "is_installed": true, "install": { "install_path": "/games/gog", "install_size": "1.5 GiB" } });
+        let owned_only = json!({ "app_name": "1208", "title": "Not Installed", "is_installed": false, "install": {} });
+        for key in ["games", "library"] {
+            let file = json!({ key: [installed.clone(), owned_only.clone()], "cookie": null });
+            assert_eq!(summary(&heroic_games(&file)), [("1207", "Gog Quest", None)], "{key}");
+        }
+        assert!(heroic_games(&json!({ "games": "nope" })).is_empty());
+    }
 }

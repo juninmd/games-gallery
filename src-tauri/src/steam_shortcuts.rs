@@ -4,7 +4,7 @@
 
 use crate::binary_vdf::{parse_map, write_map, Node};
 use crate::detect::home;
-use crate::detect_steam::steam_roots;
+use crate::detect_steam::{steam_roots, unix_roots};
 use crate::rom_hash::crc32_reader;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -116,9 +116,8 @@ fn merge(existing: &[u8], entries: &[ShortcutIn]) -> Result<(Vec<u8>, usize, usi
 }
 
 fn config_dirs() -> Vec<PathBuf> {
-    let h = home();
     let mut roots = steam_roots();
-    roots.extend([h.join(".steam/steam"), h.join(".local/share/Steam"), h.join("Library/Application Support/Steam")]);
+    roots.extend(unix_roots(&home()));
     let mut dirs: Vec<PathBuf> = roots
         .iter()
         .filter_map(|r| std::fs::read_dir(r.join("userdata")).ok())

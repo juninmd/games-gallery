@@ -48,7 +48,7 @@ export function RatingsPanel({ game }: { game: Game }) {
         </Button>
       </div>
       <ul className="scores">
-        {mine !== undefined ? <Row label="Minha nota" score={mine} mine /> : <li className="muted small">Você ainda não avaliou: use as estrelas acima.</li>}
+        {mine !== undefined ? <Row label="Minha nota" score={mine} mine /> : <li className="muted small">Você ainda não avaliou: use as estrelas da aba Visão geral.</li>}
         {scores.map((s) => <Row key={s.source} label={s.label} score={s.score} count={s.count} detail={s.detail ?? (s.matchedTitle && s.matchedTitle !== game.title ? `encontrado: ${s.matchedTitle}` : undefined)} />)}
       </ul>
       {diff !== undefined && (
@@ -59,7 +59,7 @@ export function RatingsPanel({ game }: { game: Game }) {
       {!hasSource && (
         <p className="note warn">
           Sem fonte de nota para este jogo (não há versão na Steam).{" "}
-          <button type="button" className="link" onClick={() => go("settings")}>Configurar chave RAWG</button> para ver Metacritic e comunidade.
+          <button type="button" className="link" onClick={() => go("connections")}>Configurar chave RAWG</button> para ver Metacritic e comunidade.
         </p>
       )}
       {hasSource && entry && scores.length === 0 && entry.errors.length === 0 && !loading && <p className="note">Nenhuma fonte retornou nota para este jogo.</p>}

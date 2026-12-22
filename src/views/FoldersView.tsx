@@ -41,7 +41,7 @@ function scanRomFiles(listing: FolderListing, games: Game[]) {
   const { roms, skipped } = scanRoms(listing.files);
   const ambiguous = skipped.filter((s) => s.reason === "ambiguous").length;
   const notes: string[] = [];
-  if (ambiguous) notes.push(`${plural(ambiguous, "arquivo", "arquivos")} .iso/.bin/.chd/.zip ignorados: ponha cada plataforma numa subpasta com nome conhecido (ps2, psx, snes, gc…).`);
+  if (ambiguous) notes.push(`${plural(ambiguous, "arquivo .iso/.bin/.chd/.zip ignorado", "arquivos .iso/.bin/.chd/.zip ignorados")}: ponha cada plataforma numa subpasta com nome conhecido (ps2, psx, snes, gc…).`);
   return { items: planRomImport(roms, games, (rel) => storedPath(listing, rel)), notes };
 }
 
@@ -78,7 +78,7 @@ export function FoldersView() {
     if (!pending) return;
     const { kind, listing } = pending;
     importItems(selected, { kind: kind === "roms" ? "roms" : "games", name: kind === "epic" ? `Epic/Legendary · ${listing.rootName}` : listing.rootName, path: listing.rootPath });
-    toast(`Importação concluída: ${selected.filter((i) => i.kind !== "same").length} itens`);
+    toast(`Importação concluída: ${plural(selected.filter((i) => i.kind !== "same").length, "item", "itens")}`);
     setPending(null);
   };
 
@@ -100,7 +100,7 @@ export function FoldersView() {
           </p>
           <div className="actions">
             <Button variant="primary" onClick={() => void detect()}><FolderSearch size={15} aria-hidden /> Detectar tudo</Button>
-            <Button variant="ghost" onClick={() => void syncSteamApi()} title="Precisa de SteamID64 e chave em Ajustes">Sincronizar conta Steam</Button>
+            <Button variant="ghost" onClick={() => void syncSteamApi()} title="Precisa de SteamID64 e chave em Conexões">Sincronizar conta Steam</Button>
           </div>
         </article>
         <article className="vcard">
@@ -136,7 +136,7 @@ export function FoldersView() {
             {scans.map((s) => (
               <li key={s.id}>
                 <strong>{s.name}</strong>{" "}
-                <span className="muted small">{s.kind === "roms" ? "ROMs" : "PC"} · {new Date(s.at).toLocaleString("pt-BR")} · {s.added} novos, {s.linked} vinculados{s.path ? ` · ${s.path}` : ""}</span>
+                <span className="muted small">{s.kind === "roms" ? "ROMs" : "PC"} · {new Date(s.at).toLocaleString("pt-BR")} · {plural(s.added, "novo", "novos")}, {plural(s.linked, "vinculado", "vinculados")}{s.path ? ` · ${s.path}` : ""}</span>
               </li>
             ))}
           </ul>

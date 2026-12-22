@@ -49,7 +49,7 @@ function PsPlusSection() {
     <section className="section-group">
       <div className="section-head">
         <h2>PlayStation Plus: jogos do mês</h2>
-        <div className="inline">
+        <div className="inline-row">
           <Select label="Plataforma" value={platformId} onChange={setPlatformId} options={PS_PLUS_PLATFORMS.map((p) => ({ value: p, label: p.toUpperCase() }))} />
           <Button variant="ghost" disabled={loading.ps} onClick={() => refreshPs(true)}>
             <RefreshCw size={13} aria-hidden /> {loading.ps ? `Buscando… página ${psPage}/${PS_MAX_PAGES}` : "Buscar jogos do mês"}

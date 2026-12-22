@@ -1,6 +1,7 @@
 import { Button, Dialog, RadioGroup } from "@juninmd/sonido";
 import { Download, Upload } from "lucide-react";
 import { useState } from "react";
+import { plural } from "../domain/plural";
 import { backupFileName, exportBackup, parseBackup, type BackupData } from "../domain/backup";
 import { diffBackup, mergeBackup, type BackupDiff, type RestoreMode } from "../domain/backupMerge";
 import { pickTextFile, saveTextFile } from "../platform/files";
@@ -38,7 +39,7 @@ export function BackupSettings() {
   const onExport = async () => {
     const data = currentData();
     try {
-      if (await saveTextFile(backupFileName(), exportBackup(data))) toast(`Backup exportado: ${data.games.length} jogos`);
+      if (await saveTextFile(backupFileName(), exportBackup(data))) toast(`Backup exportado: ${plural(data.games.length, "jogo", "jogos")}`);
     } catch (e) {
       toast(`Falha ao exportar: ${String(e)}`);
     }
@@ -67,8 +68,8 @@ export function BackupSettings() {
     if (next.savedViews) useSavedViews.getState().replace(next.savedViews);
     setPending(null);
     toast(mode === "merge"
-      ? `Backup mesclado: ${diff.added.length} novos, ${diff.changed.length} atualizados, ${diff.onlyHere.length} mantidos`
-      : `Biblioteca substituída: ${data.games.length} jogos`);
+      ? `Backup mesclado: ${plural(diff.added.length, "novo", "novos")}, ${plural(diff.changed.length, "atualizado", "atualizados")}, ${plural(diff.onlyHere.length, "mantido", "mantidos")}`
+      : `Biblioteca substituída: ${plural(data.games.length, "jogo", "jogos")}`);
   };
 
   const diff = pending?.diff;
@@ -110,10 +111,10 @@ export function BackupSettings() {
                 {mode === "replace" ? "Serão apagados: " : "Ficam como estão: "}
                 {diff.onlyHere.length > 0 && `${names(diff.onlyHere)}`}
                 {diff.onlyHere.length > 0 && diff.sessionsOnlyHere > 0 && "; "}
-                {diff.sessionsOnlyHere > 0 && `${diff.sessionsOnlyHere} sessões de jogo`}.
+                {diff.sessionsOnlyHere > 0 && plural(diff.sessionsOnlyHere, "sessão de jogo", "sessões de jogo")}.
               </p>
             )}
-            {pending.dropped > 0 && <p className="small muted">{pending.dropped} entradas inválidas do arquivo serão ignoradas.</p>}
+            {pending.dropped > 0 && <p className="small muted">{plural(pending.dropped, "entrada inválida do arquivo será ignorada", "entradas inválidas do arquivo serão ignoradas")}.</p>}
             <RadioGroup label="Como aplicar" options={MODES} value={mode} onChange={setMode} variant="cards" />
           </>
         )}

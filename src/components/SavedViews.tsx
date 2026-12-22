@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { countMatchingGroups, groupGames } from "../domain/duplicates";
 import { hasActiveFilter } from "../domain/filter";
 import { filterFromSearch } from "../domain/filterUrl";
+import { plural } from "../domain/plural";
 import { MAX_VIEW_NAME } from "../domain/savedViews";
 import { useLibrary } from "../state/library";
 import { openSavedView, useSavedViews } from "../state/savedViews";
@@ -38,7 +39,7 @@ export function SavedViews() {
 
   return (
     <>
-      <button type="button" className="bar-btn" popoverTarget="saved-views" aria-label={`Minhas visões${views.length ? `, ${views.length} salvas` : ""}`}>
+      <button type="button" className="bar-btn" popoverTarget="saved-views" aria-label={`Minhas visões${views.length ? `, ${plural(views.length, "salva", "salvas")}` : ""}`}>
         <Bookmark size={14} aria-hidden /> Visões{views.length > 0 && <span className="bar-count">{views.length}</span>}
       </button>
       <div id="saved-views" popover="auto" role="dialog" className="filters-panel saved-views" aria-label="Minhas visões">

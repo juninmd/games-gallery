@@ -19,7 +19,8 @@ async function handleDrop(paths: string[]) {
     const library = useLibrary.getState();
     const items = planRomImport(plan.roms, library.games, (p) => p);
     library.importItems(items, { kind: "roms", name: "Arrastar e soltar" });
-    notes.push(`${items.filter((i) => i.kind !== "same").length} ROM(s) importada(s)`);
+    const changed = items.filter((i) => i.kind !== "same").length;
+    notes.push(changed ? plural(changed, "ROM importada", "ROMs importadas") : "nada novo: essas ROMs já estão na biblioteca");
   }
   if (plan.covers.length) {
     if (!selectedId) notes.push("abra um jogo e solte a imagem para trocar a capa");

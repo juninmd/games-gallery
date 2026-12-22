@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { plural } from "../domain/plural";
 import { StoreChips } from "../components/StoreChips";
 import { backlogEstimate } from "../domain/backlogEstimate";
 import { groupGames, groupStats } from "../domain/duplicates";
@@ -83,7 +84,7 @@ export function StatsView() {
             <p className="muted small">Nenhum jogo aparece em mais de uma loja.</p>
           ) : (
             <>
-              <p><strong>{dup.duplicates}</strong> jogos estão em mais de uma loja; {dup.foldedCopies} cópias foram unificadas na biblioteca ({dup.total} jogos únicos).</p>
+              <p><strong>{dup.duplicates.toLocaleString("pt-BR")}</strong> {dup.duplicates === 1 ? "jogo está" : "jogos estão"} em mais de uma loja; {plural(dup.foldedCopies, "cópia foi unificada", "cópias foram unificadas")} na biblioteca ({plural(dup.total, "jogo único", "jogos únicos")}).</p>
               <ul className="plain ranked">
                 {shared.map((x) => (
                   <li key={x.primary.id} className="grid gap-0.5">
@@ -101,7 +102,7 @@ export function StatsView() {
             <p className="muted small">Nenhuma sessão registrada este ano. As sessões contam a partir do botão Jogar.</p>
           ) : (
             <>
-              <p><strong>{hoursOf(wrapped.minutes).toLocaleString("pt-BR")} h</strong> medidas em {wrapped.sessions} sessões, em {wrapped.daysPlayed} dias diferentes.</p>
+              <p><strong>{hoursOf(wrapped.minutes).toLocaleString("pt-BR")} h</strong> medidas em {plural(wrapped.sessions, "sessão", "sessões")}, em {plural(wrapped.daysPlayed, "dia", "dias diferentes")}.</p>
               {wrapped.longest?.minutes ? <p className="muted small">Maior sessão: {wrapped.longest.minutes} min em {titleOf(wrapped.longest.gameId)}.</p> : null}
               <ol className="plain ranked">
                 {wrapped.top.map((t) => (
@@ -114,11 +115,13 @@ export function StatsView() {
         {wrapped.minutes > 0 && <Bars title={`Horas por mês em ${year}`} rows={wrapped.months.map((m, i) => ({ key: String(i), label: MONTHS[i]!, value: hoursOf(m) }))} />}
         <section className="panel">
           <h3 aria-level={2}>Backlog e disco</h3>
-          <p><strong>{s.untouched}</strong> jogos comprados nunca foram jogados.</p>
+          <p><strong>{s.untouched.toLocaleString("pt-BR")}</strong> {s.untouched === 1 ? "jogo comprado nunca foi jogado" : "jogos comprados nunca foram jogados"}.</p>
           {estimate.games > 0 && (
             <p>
-              Para terminar o backlog e o que está jogando: <strong>~{estimate.remainingH.toLocaleString("pt-BR")} h</strong>
-              {estimate.withoutEstimate > 0 && <span className="muted small"> ({estimate.withoutEstimate} de {estimate.games} jogos sem estimativa)</span>}
+              {estimate.withoutEstimate === estimate.games
+                ? "Nenhum jogo do backlog tem tempo estimado ainda: informe em “Tempo para terminar”, na página do jogo."
+                : <>Para terminar o backlog e o que está jogando: <strong>~{estimate.remainingH.toLocaleString("pt-BR")} h</strong></>}
+              {estimate.withoutEstimate > 0 && estimate.withoutEstimate < estimate.games && <span className="muted small"> ({estimate.withoutEstimate} de {plural(estimate.games, "jogo", "jogos")} sem estimativa)</span>}
             </p>
           )}
           <p><strong>{s.installedGb} GB</strong> ocupados por jogos instalados com tamanho conhecido.</p>

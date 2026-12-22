@@ -19,7 +19,7 @@ export function PegasusExport() {
     try {
       const renamed = await saveFiles([{ name: "metadata.pegasus.txt", text }]);
       if (renamed === null) return;
-      toast(`${count} jogos exportados${renamed ? " como “metadata.pegasus (gallery).txt”, porque o arquivo já existia" : ""}. Adicione a pasta nas fontes de jogos do Pegasus.`);
+      toast(`${plural(count, "jogo exportado", "jogos exportados")}${renamed ? " como “metadata.pegasus (gallery).txt”, porque o arquivo já existia" : ""}. Adicione a pasta nas fontes de jogos do Pegasus.`);
     } catch (e) {
       toast(`Falha ao exportar: ${String(e)}`);
     }

@@ -1,6 +1,7 @@
 import { ProgressBar } from "@juninmd/sonido";
 import { LoaderCircle } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
+import { plural } from "../domain/plural";
 import { useTasks } from "../state/tasks";
 
 /** Long-running jobs (downloads, syncs) shown where the eye already is. */
@@ -10,7 +11,7 @@ export function SidebarTasks({ compact }: { compact: boolean }) {
 
   if (compact) {
     return (
-      <div className="relative grid size-10 place-items-center rounded-full glass" role="status" aria-label={`${tasks.length} tarefa(s) em andamento`} title={tasks.map((t) => `${t.label} ${Math.round(t.progress)}%`).join("\n")}>
+      <div className="relative grid size-10 place-items-center rounded-full glass" role="status" aria-label={`${plural(tasks.length, "tarefa", "tarefas")} em andamento`} title={tasks.map((t) => `${t.label} ${Math.round(t.progress)}%`).join("\n")}>
         <LoaderCircle size={18} className="animate-spin text-aurora" aria-hidden />
         <span className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-signature text-[10px] font-bold text-white">{tasks.length}</span>
       </div>

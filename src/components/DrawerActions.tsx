@@ -1,6 +1,7 @@
 import { Download, ImageDown, Play, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Game } from "../domain/types";
+import { uninstallQuestion } from "../domain/uninstall";
 import { fetchCoverFor } from "../state/covers";
 import { useLibrary } from "../state/library";
 import { useSecrets } from "../state/secrets";
@@ -30,7 +31,7 @@ export function DrawerActions({ game, launch }: { game: Game; launch: LaunchStat
   const primary = "group relative flex min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-2xl bg-signature px-5 py-3 text-[15px] font-semibold text-white shadow-glow transition-all duration-300 ease-expo hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
 
   const askUninstall = async () => {
-    if (!window.confirm(`Desinstalar ${game.title}? A loja abre o próprio fluxo: nada é apagado pelo app.`)) return;
+    if (!window.confirm(uninstallQuestion(game))) return;
     await uninstallGame(game.id);
   };
 

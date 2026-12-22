@@ -1,6 +1,6 @@
 //! Steam: library folders from libraryfolders.vdf, installed games from appmanifest_*.acf.
 
-use crate::detect::{reg_string, size_gb, DetectedGame, Hive, ProviderDetection};
+use crate::detect::{home, reg_string, size_gb, DetectedGame, Hive, ProviderDetection};
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -34,8 +34,30 @@ pub(crate) fn steam_roots() -> Vec<PathBuf> {
             roots.push(PathBuf::from(path));
         }
     }
-    roots.push(PathBuf::from("C:\\Program Files (x86)\\Steam"));
-    roots.retain(|p| p.join("steamapps").is_dir());
+    if cfg!(windows) {
+        roots.push(PathBuf::from("C:\\Program Files (x86)\\Steam"));
+        roots.retain(|p| p.join("steamapps").is_dir());
+        return roots;
+    }
+    existing_roots(unix_roots(&home()))
+}
+
+/// Where Steam keeps its data on Linux (package, then Flatpak) and macOS.
+pub(crate) fn unix_roots(home: &Path) -> Vec<PathBuf> {
+    [".local/share/Steam", ".steam/steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam", "Library/Application Support/Steam"]
+        .iter()
+        .map(|dir| home.join(dir))
+        .collect()
+}
+
+/// `.steam/steam` is a link to the real folder: resolve links so one install is one root.
+fn existing_roots(candidates: Vec<PathBuf>) -> Vec<PathBuf> {
+    let mut roots: Vec<PathBuf> = Vec::new();
+    for root in candidates.iter().filter(|p| p.join("steamapps").is_dir()).filter_map(|p| p.canonicalize().ok()) {
+        if !roots.contains(&root) {
+            roots.push(root);
+        }
+    }
     roots
 }
 
@@ -70,7 +92,7 @@ pub fn scan_steam() -> ProviderDetection {
         return ProviderDetection::unavailable(
             "steam",
             "appmanifest_*.acf",
-            "Steam não encontrado neste computador (nem no registro, nem em Program Files).",
+            "Steam não encontrado neste computador (nem no registro, nem nas pastas padrão).",
         );
     }
 
@@ -143,6 +165,26 @@ mod tests {
         assert_eq!(paths.len(), 2);
         assert_eq!(paths[0], PathBuf::from("C:\\Program Files (x86)\\Steam"));
         assert_eq!(paths[1], PathBuf::from("D:\\SteamLibrary"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn finds_steam_on_linux_and_macos_once_even_through_its_symlink() {
+        let home = std::env::temp_dir().join("games-gallery-test-steam-home");
+        let _ = fs::remove_dir_all(&home);
+        let real = home.join(".local/share/Steam");
+        fs::create_dir_all(real.join("steamapps")).unwrap();
+        fs::create_dir_all(home.join(".steam")).unwrap();
+        // Steam itself creates this link next to the real folder.
+        std::os::unix::fs::symlink(&real, home.join(".steam/steam")).unwrap();
+        let mac = home.join("Library/Application Support/Steam");
+        fs::create_dir_all(mac.join("steamapps")).unwrap();
+        let flatpak = home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam");
+        fs::create_dir_all(flatpak.join("steamapps")).unwrap();
+
+        let expected: Vec<PathBuf> = [&real, &flatpak, &mac].iter().map(|p| p.canonicalize().unwrap()).collect();
+        assert_eq!(existing_roots(unix_roots(&home)), expected);
+        let _ = fs::remove_dir_all(&home);
     }
 
     #[test]

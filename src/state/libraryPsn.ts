@@ -1,3 +1,4 @@
+import { plural } from "../domain/plural";
 import { planStoreImport } from "../domain/scan/plan";
 import { nativeAvailable, psnLibrary } from "../platform/native";
 import type { LibraryState } from "./library";
@@ -25,7 +26,7 @@ export const psnActions = (set: Set, get: Get): Pick<LibraryState, "syncPsnAccou
       const items = planStoreImport("psn", games, get().games).filter((i) => i.kind !== "same");
       if (items.length) get().importItems(items, { kind: "games", name: "Conta PSN" });
       set((s) => ({ providers: { ...s.providers, psn: { connected: true, lastSync: new Date().toISOString(), source: "Conta PSN (jogos jogados PS4/PS5)" } } }));
-      toast(`PSN: ${games.length} jogos jogados (PS4/PS5).`);
+      toast(`PSN: ${plural(games.length, "jogo jogado", "jogos jogados")} (PS4/PS5).`);
     } catch (e) {
       toast(`PSN: ${errorText(e)}`);
     } finally {

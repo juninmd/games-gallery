@@ -2,6 +2,7 @@ import { Button } from "@juninmd/sonido";
 import { Check, Download, Gift } from "lucide-react";
 import { useMemo } from "react";
 import { groupGames } from "../domain/duplicates";
+import { formatHours } from "../domain/numberFields";
 import { PROVIDER_BY_ID } from "../domain/providers";
 import type { Game } from "../domain/types";
 import { useLibrary } from "../state/library";
@@ -39,7 +40,7 @@ export function StoresPanel({ game }: { game: Game }) {
     <section className="glass grid gap-3 rounded-2xl p-4" aria-label="Lojas deste jogo">
       <div className="flex items-baseline justify-between gap-3">
         <h3>Em {members.length} lojas</h3>
-        <span className="text-xs text-fog tabular-nums">{totalHours > 0 ? `${totalHours} h no total` : "Unificado pelo título"}</span>
+        <span className="text-xs text-fog tabular-nums">{totalHours > 0 ? `${formatHours(totalHours)} no total` : "Unificado pelo título"}</span>
       </div>
       <ul className="m-0 grid list-none gap-2 p-0">
         {members.map((m) => {
@@ -56,7 +57,7 @@ export function StoresPanel({ game }: { game: Game }) {
               >
                 <i className="size-3 shrink-0 rounded-full" style={{ background: p?.color ?? "#777" }} aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold text-mist">{p?.name ?? m.providerId}</span>
-                {m.playtimeH > 0 && <span className="text-xs tabular-nums text-fog">{m.playtimeH.toLocaleString("pt-BR")} h</span>}
+                {m.playtimeH > 0 && <span className="text-xs tabular-nums text-fog">{formatHours(m.playtimeH)}</span>}
                 <span className={`inline-flex items-center gap-1 text-xs font-semibold ${st.tone}`}>{st.icon}{st.label}</span>
               </button>
               {!current && (

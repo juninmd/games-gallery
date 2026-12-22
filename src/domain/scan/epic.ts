@@ -1,3 +1,4 @@
+import { plural } from "../plural";
 export type EpicMetadataSource = "item" | "legendary";
 
 export interface EpicInstallRecord {
@@ -159,14 +160,14 @@ export async function scanEpicMetadata(listing: EpicMetadataListing): Promise<Ep
     return true;
   });
   const notes: string[] = [];
-  if (counts.fileLimit) notes.push(`${counts.fileLimit} arquivo(s) excederam o limite de arquivos de metadados.`);
-  if (counts.aggregate) notes.push(`${counts.aggregate} arquivo(s) não lidos porque o limite agregado de bytes foi atingido.`);
-  if (counts.oversized) notes.push(`${counts.oversized} arquivo(s) de metadados excederam o limite de tamanho e foram ignorados.`);
-  if (counts.unreadable) notes.push(`${counts.unreadable} arquivo(s) de metadados não puderam ser lidos.`);
-  if (counts.invalid) notes.push(`${counts.invalid} entrada(s) de metadados inválidas foram ignoradas.`);
-  if (counts.duplicate) notes.push(`${counts.duplicate} manifesto(s) repetido(s) foram ignorados.`);
-  if (counts.dlc) notes.push(`${counts.dlc} DLC(s) foram ignorados.`);
-  if (counts.incomplete) notes.push(`${counts.incomplete} instalação(ões) incompleta(s) foram ignoradas.`);
+  if (counts.fileLimit) notes.push(`${plural(counts.fileLimit, "arquivo excedeu", "arquivos excederam")} o limite de arquivos de metadados.`);
+  if (counts.aggregate) notes.push(`${plural(counts.aggregate, "arquivo não lido", "arquivos não lidos")} porque o limite agregado de bytes foi atingido.`);
+  if (counts.oversized) notes.push(`${plural(counts.oversized, "arquivo de metadados excedeu o limite de tamanho e foi ignorado", "arquivos de metadados excederam o limite de tamanho e foram ignorados")}.`);
+  if (counts.unreadable) notes.push(`${plural(counts.unreadable, "arquivo de metadados não pôde ser lido", "arquivos de metadados não puderam ser lidos")}.`);
+  if (counts.invalid) notes.push(`${plural(counts.invalid, "entrada de metadados inválida foi ignorada", "entradas de metadados inválidas foram ignoradas")}.`);
+  if (counts.duplicate) notes.push(`${plural(counts.duplicate, "manifesto repetido foi ignorado", "manifestos repetidos foram ignorados")}.`);
+  if (counts.dlc) notes.push(`${plural(counts.dlc, "DLC foi ignorada", "DLCs foram ignoradas")}.`);
+  if (counts.incomplete) notes.push(`${plural(counts.incomplete, "instalação incompleta foi ignorada", "instalações incompletas foram ignoradas")}.`);
   if (uniqueEntries.some((entry) => entry.needsVerification)) notes.push("Algumas instalações estão registradas como instaladas, mas o Legendary indica que precisam de verificação.");
   return { entries: uniqueEntries, notes };
 }

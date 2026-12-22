@@ -2,6 +2,7 @@ import { Badge, Button, Checkbox } from "@juninmd/sonido";
 import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EMULATOR_BY_ID } from "../domain/emulators";
+import { plural } from "../domain/plural";
 import type { ImportItem } from "../domain/scan/plan";
 import { useLibrary } from "../state/library";
 import { useTasks } from "../state/tasks";
@@ -24,9 +25,9 @@ function NeededEmulators({ items }: { items: ImportItem[] }) {
       <h4>Emuladores usados por esta seleção</h4>
       <ul className="plain">
         {[...counts].map(([id, n]) => (
-          <li key={id} className="inline">
+          <li key={id} className="inline-row">
             <strong>{EMULATOR_BY_ID[id]?.name}</strong>
-            <span className="muted small">{n} jogo{n > 1 ? "s" : ""}</span>
+            <span className="muted small">{plural(n, "jogo", "jogos")}</span>
             {installed[id] ? (
               <Badge tone="success">instalado</Badge>
             ) : (

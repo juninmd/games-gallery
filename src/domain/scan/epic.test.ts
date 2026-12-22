@@ -63,7 +63,7 @@ describe("Epic metadata parsing", () => {
     expect(readText.mock.calls.map(([path]) => path)).toEqual(["Manifests/Good.item", "config/installed.json"]);
     expect(fileSize.mock.calls.map(([path]) => path)).toEqual(["Manifests/Good.item", "Manifests/Huge.item", "config/installed.json"]);
     expect(result.entries.map((entry) => entry.appName)).toEqual(["ExampleApp-123"]);
-    expect(result.notes.join(" ")).toContain("excederam o limite de tamanho");
+    expect(result.notes.join(" ")).toContain("excedeu o limite de tamanho");
     expect(result.notes.join(" ")).not.toContain("contents must not appear");
   });
 
@@ -72,7 +72,7 @@ describe("Epic metadata parsing", () => {
     const readText = vi.fn(async () => "{}");
     const result = await scanEpicMetadata({ files, readText, fileSize: async () => MAX_EPIC_ITEM_BYTES });
     expect(readText).toHaveBeenCalledTimes(64);
-    expect(result.notes.join(" ")).toContain("6 arquivo(s) não lidos");
+    expect(result.notes.join(" ")).toContain("6 arquivos não lidos");
   });
 });
 

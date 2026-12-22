@@ -1,5 +1,6 @@
 import { Badge, Button, ProgressBar } from "@juninmd/sonido";
 import { RefreshCw, Search } from "lucide-react";
+import { plural } from "../domain/plural";
 import { PROVIDERS } from "../domain/providers";
 import type { ImportMethod, Provider, ProviderKind } from "../domain/types";
 import { useLibrary } from "../state/library";
@@ -51,7 +52,7 @@ function ProviderCard({ provider }: { provider: Provider }) {
       {state?.note && !connected && <p className="muted small">{state.note}</p>}
       {busy && <ProgressBar size="sm" value={busy.progress / 100} label={busy.label} />}
       <div className="vcard-foot">
-        <button type="button" className="link" onClick={() => go("library", { providerIds: [provider.id] })}>{count} jogos</button>
+        <button type="button" className="link" onClick={() => go("library", { providerIds: [provider.id] })}>{plural(count, "jogo", "jogos")}</button>
         <div className="actions">
           {detectable ? (
             <Button variant="secondary" disabled={!!busy} onClick={() => void detect(provider.id)}>
@@ -67,7 +68,7 @@ function ProviderCard({ provider }: { provider: Provider }) {
             <Button
               variant="ghost"
               disabled={!!busy || !steamReady}
-              title={steamReady ? "IPlayerService/GetOwnedGames com sua chave" : "Informe SteamID64 e chave em Ajustes"}
+              title={steamReady ? "IPlayerService/GetOwnedGames com sua chave" : "Informe SteamID64 e chave em Conexões"}
               onClick={() => void syncSteamApi()}
             >
               <RefreshCw size={14} aria-hidden /> Sincronizar conta

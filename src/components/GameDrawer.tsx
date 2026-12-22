@@ -1,6 +1,7 @@
 import { burst, Dialog, Rating, Tabs, TextField } from "@juninmd/sonido";
 import { Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { clampHours, MAX_HOURS, parseHours } from "../domain/numberFields";
 import { STATUS_COLOR, STATUS_LABEL, STATUS_ORDER } from "../domain/status";
 import type { Game, PlayStatus } from "../domain/types";
 import { useLibrary } from "../state/library";
@@ -15,6 +16,7 @@ import { DrawerHero } from "./DrawerHero";
 import { LaunchPanel } from "./LaunchPanel";
 import { RatingsPanel } from "./RatingsPanel";
 import { StoresPanel } from "./StoresPanel";
+import { rovingIndex } from "./shell/focus";
 import { useLaunch } from "./useLaunch";
 
 const TABS = [
@@ -25,7 +27,6 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 const STAR_LABELS = ["Ruim", "Fraco", "Bom", "Ótimo", "Obra-prima"];
-const MAX_HOURS = 1_000_000;
 
 function Section({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
@@ -46,6 +47,15 @@ function StatusPicker({ game }: { game: Game }) {
     return patchGame(game.id, status === "wishlist" ? { status, owned: false, installed: false, loan: undefined } : { status, owned: true });
   };
 
+  // Arrows only move the focus (Space/Enter chooses): passing over Wishlist must not clear the installed mark.
+  const onArrow = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const radios = [...e.currentTarget.parentElement!.children] as HTMLElement[];
+    const next = rovingIndex(e.key, radios.indexOf(e.currentTarget), radios.length);
+    if (next === undefined) return;
+    e.preventDefault();
+    radios[next]!.focus();
+  };
+
   return (
     <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Status do jogo">
       {STATUS_ORDER.map((s) => {
@@ -56,6 +66,8 @@ function StatusPicker({ game }: { game: Game }) {
             key={s}
             role="radio"
             aria-checked={on}
+            tabIndex={on ? 0 : -1}
+            onKeyDown={onArrow}
             onClick={(e) => setStatus(s, e.currentTarget)}
             className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-all duration-300 ease-expo hover:-translate-y-0.5 active:scale-95"
             style={on
@@ -85,7 +97,14 @@ function RatingStars({ game }: { game: Game }) {
 
 function HoursStepper({ game }: { game: Game }) {
   const patchGame = useLibrary((s) => s.patchGame);
-  const set = (h: number) => patchGame(game.id, { playtimeH: Math.min(MAX_HOURS, Math.max(0, Math.round(h * 10) / 10)) });
+  // What is being typed; null shows the stored hours, so a cleared field is not saved as zero.
+  const [draft, setDraft] = useState<string | null>(null);
+  const set = (h: number) => { setDraft(null); patchGame(game.id, { playtimeH: clampHours(h) }); };
+  const onType = (text: string) => {
+    const hours = parseHours(text);
+    if (hours !== undefined) patchGame(game.id, { playtimeH: hours });
+    setDraft(text);
+  };
   const step = "grid size-9 place-items-center rounded-xl border border-white/10 bg-white/[0.06] text-mist transition-all duration-200 ease-expo hover:border-rose/50 hover:bg-rose/10 active:scale-90";
 
   return (
@@ -93,8 +112,9 @@ function HoursStepper({ game }: { game: Game }) {
       <button type="button" className={step} aria-label="Menos 1 hora" onClick={() => set(game.playtimeH - 1)}><Minus size={15} aria-hidden /></button>
       <TextField
         compact hideLabel label="Horas jogadas" className="hours-field"
-        type="number" min={0} max={MAX_HOURS} value={game.playtimeH}
-        onChange={(e) => { const v = e.currentTarget.valueAsNumber; set(Number.isFinite(v) ? v : 0); }}
+        type="number" min={0} max={MAX_HOURS} step="any" value={draft ?? game.playtimeH}
+        onChange={(e) => onType(e.currentTarget.value)}
+        onBlur={() => setDraft(null)}
       />
       <button type="button" className={step} aria-label="Mais 1 hora" onClick={() => set(game.playtimeH + 1)}><Plus size={15} aria-hidden /></button>
       <span className="mx-1 h-6 w-px bg-white/10" aria-hidden />

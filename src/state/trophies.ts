@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { plural } from "../domain/plural";
 import type { AchievementSummary } from "../domain/achievements";
 import { buildTrophyRoom, parseRaProgress, parseRaRecent, steamTrophies, type TrophyRoom } from "../domain/trophies";
 import type { Game } from "../domain/types";
@@ -66,7 +67,7 @@ export const useTrophies = create<TrophiesState>()((set, get) => ({
         ? loadRa(raUser, raKey).catch(() => { errors.ra = "Não foi possível ler o RetroAchievements. Confira o usuário e a chave em Conexões."; return null; })
         : null,
     ]);
-    if (steam?.failed) errors.steam = `${steam.failed} jogos da Steam não responderam. Deixe “Detalhes dos jogos” como público.`;
+    if (steam?.failed) errors.steam = `${plural(steam.failed, "jogo da Steam não respondeu", "jogos da Steam não responderam")}. Deixe “Detalhes dos jogos” como público.`;
     const room = buildTrophyRoom([...(steam?.games ?? []), ...(ra?.games ?? [])], [...(steam?.recent ?? []), ...(ra?.recent ?? [])]);
     set({ status: "done", room, errors });
   },

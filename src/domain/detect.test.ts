@@ -71,8 +71,14 @@ describe("importItemsFrom", () => {
 
 describe("detectionSummary", () => {
   it("reports each source with its count and handles an empty scan", () => {
-    expect(detectionSummary([{ providerId: "steam", source: "s", available: true, games: [entry("1", "A")] }])).toContain("steam (1)");
+    expect(detectionSummary([{ providerId: "steam", source: "s", available: true, games: [entry("1", "A")] }])).toBe("1 jogo encontrado: Steam (1).");
     expect(detectionSummary([{ providerId: "steam", source: "s", available: false, note: "nope", games: [] }])).toContain("Nenhuma");
+    // A launcher that is there but empty found nothing: no point in listing "epic (0)".
+    expect(detectionSummary([
+      { providerId: "epic", source: "Legendary", available: true, games: [] },
+      { providerId: "gog", source: "s", available: true, games: [entry("1", "A"), entry("2", "B")] },
+    ])).toBe("2 jogos encontrados: GOG (2).");
+    expect(detectionSummary([{ providerId: "epic", source: "Legendary", available: true, games: [] }])).toBe("Nenhum jogo encontrado nos launchers lidos: Epic Games Store.");
   });
 });
 

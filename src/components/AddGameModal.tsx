@@ -1,5 +1,6 @@
 import { Button, Dialog, Select, TextField } from "@juninmd/sonido";
 import { useState, type FormEvent } from "react";
+import { parseYear } from "../domain/numberFields";
 import { FAMILY_LABEL, PLATFORMS } from "../domain/platforms";
 import { PROVIDERS } from "../domain/providers";
 import { STATUS_LABEL, STATUS_ORDER } from "../domain/status";
@@ -8,18 +9,25 @@ import { game as makeGame } from "../domain/gameFactory";
 import { useLibrary } from "../state/library";
 import { useUi } from "../state/ui";
 
+const thisYear = () => String(new Date().getFullYear());
+
 export function AddGameModal() {
   const { addOpen, setAddOpen, toast, select } = useUi();
   const addGame = useLibrary((s) => s.addGame);
   const [title, setTitle] = useState("");
   const [platformId, setPlatformId] = useState("pc");
   const [providerId, setProviderId] = useState("steam");
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState(thisYear);
+  const parsedYear = parseYear(year);
   const [status, setStatus] = useState<PlayStatus>("backlog");
   const [storeId, setStoreId] = useState("");
   const close = () => {
     setAddOpen(false);
     setTitle("");
+    setPlatformId("pc");
+    setProviderId("steam");
+    setYear(thisYear());
+    setStatus("backlog");
     setStoreId("");
   };
 
@@ -31,8 +39,8 @@ export function AddGameModal() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const name = title.trim();
-    if (!name) return;
-    const g = makeGame(platformId, providerId, name, year, "Sem gênero", { s: status, store: storeId.trim() || undefined });
+    if (!name || parsedYear.error !== undefined) return;
+    const g = makeGame(platformId, providerId, name, parsedYear.year, "Sem gênero", { s: status, store: storeId.trim() || undefined });
     g.id = `custom-${crypto.randomUUID()}`;
     addGame(g);
     close();
@@ -56,17 +64,17 @@ export function AddGameModal() {
       title="Adicionar jogo"
       footer={<>
         <Button variant="ghost" onClick={close}>Cancelar</Button>
-        <Button type="submit" form="add-game-form" disabled={!title.trim()}>Adicionar</Button>
+        <Button type="submit" form="add-game-form" disabled={!title.trim() || !!parsedYear.error}>Adicionar</Button>
       </>}
     >
-      <form id="add-game-form" className="fields" onSubmit={submit}>
+      <form id="add-game-form" className="fields" noValidate onSubmit={submit}>
         <TextField label="Título" autoFocus required maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="two">
           <Select label="Plataforma" value={platformId} onChange={onPlatform} options={platformOptions} />
           <Select label="Origem" value={providerId} onChange={setProviderId} options={providers.map((p) => ({ value: p.id, label: p.name }))} />
         </div>
         <div className="two">
-          <TextField label="Ano" type="number" min={1970} max={2100} value={year} onChange={(e) => setYear(Number(e.target.value))} />
+          <TextField label="Ano" inputMode="numeric" maxLength={4} value={year} error={parsedYear.error} onChange={(e) => setYear(e.target.value)} />
           <Select label="Status" value={status} onChange={(v) => setStatus(v as PlayStatus)} options={STATUS_ORDER.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
         </div>
         {platformId === "pc" && (
