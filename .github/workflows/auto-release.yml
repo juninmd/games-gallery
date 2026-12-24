@@ -6,6 +6,8 @@ name: auto-release
 # Nothing is committed back to main: the git tag is the version, and the version is stamped into the
 # build checkout only (scripts/release/stamp.mjs). The first run publishes the version in package.json.
 on:
+  push:
+    branches: [main
   workflow_dispatch:
     inputs:
       version:
