@@ -153,6 +153,8 @@ body::before { display: none; }
 .library-bar-end { display: flex; gap: 8px; margin-left: auto; }
 .bar-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--hair); background: var(--glass-1); transition: background 0.2s; }
 .bar-btn:hover { background: var(--glass-2); }
+.bar-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.bar-btn:disabled:hover { background: var(--glass-1); }
 .bar-count { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--signature); color: #fff; font-size: 10.5px; line-height: 18px; }
 .filters-panel {
   position: fixed; inset: calc(var(--topbar-h) + 70px) clamp(16px, 3vw, 44px) auto auto; margin: 0; width: min(420px, calc(100vw - 32px));
