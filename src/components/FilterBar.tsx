@@ -1,11 +1,12 @@
 import { Button, Checkbox, FacetList, Select } from "@juninmd/sonido";
 import { m } from "motion/react";
-import { Box, LayoutGrid, List, Rows3, SlidersHorizontal, StretchHorizontal, X, type LucideIcon } from "lucide-react";
+import { Box, Dices, LayoutGrid, List, Rows3, SlidersHorizontal, StretchHorizontal, X, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { facetsBy } from "../domain/facets";
-import { CLEARED_FILTER, hasActiveFilter, type SortKey } from "../domain/filter";
+import { CLEARED_FILTER, gameMatcher, hasActiveFilter, type SortKey } from "../domain/filter";
 import { PLATFORM_BY_ID } from "../domain/platforms";
 import { PROVIDER_BY_ID } from "../domain/providers";
+import { pickRandomGame } from "../domain/randomPick";
 import { STATUS_COLOR, STATUS_LABEL } from "../domain/status";
 import type { PlayStatus } from "../domain/types";
 import { useLibrary } from "../state/library";
@@ -33,7 +34,14 @@ export function FilterBar({ lockInstalled = false }: { lockInstalled?: boolean }
   const setFilter = useUi((s) => s.setFilter);
   const density = useUi((s) => s.density);
   const setDensity = useUi((s) => s.setDensity);
+  const selectedId = useUi((s) => s.selectedId);
+  const select = useUi((s) => s.select);
   const games = useLibrary((s) => s.games);
+  const hasCandidate = useMemo(() => games.some(gameMatcher(filter)), [games, filter]);
+  const pickRandom = () => {
+    const picked = pickRandomGame(games, filter, Math.random, selectedId);
+    if (picked) select(picked.id);
+  };
 
   // "G" cycles the display modes, like a gallery remote.
   useEffect(() => {
@@ -90,6 +98,16 @@ export function FilterBar({ lockInstalled = false }: { lockInstalled?: boolean }
       </div>
 
       <div className="library-bar-end">
+        <button
+          type="button"
+          className="bar-btn"
+          onClick={pickRandom}
+          disabled={!hasCandidate}
+          title="Escolher um jogo aleatório da biblioteca"
+          aria-label="Escolher um jogo aleatório da biblioteca"
+        >
+          <Dices size={14} aria-hidden /> Escolher por mim
+        </button>
         <SavedViews />
         <button type="button" className="bar-btn" popoverTarget="library-filters" aria-label={`Mais filtros${extra ? `, ${extra} ativos` : ""}`}>
           <SlidersHorizontal size={14} aria-hidden /> Filtros{extra > 0 && <span className="bar-count">{extra}</span>}
