@@ -1,9 +1,10 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Badge, burst, SearchField, Select } from "@juninmd/sonido";
+import { Badge, Button, burst, SearchField, Select } from "@juninmd/sonido";
 import { plural } from "../domain/plural";
 import { Cover } from "../components/Cover";
 import { PlatformTag } from "../components/Badges";
 import { StoreChips } from "../components/StoreChips";
+import { COLUMN_PAGE, visibleCards } from "../domain/boardColumn";
 import { groupGames, type GameGroup } from "../domain/duplicates";
 import { createGameQueryMatcher } from "../domain/filter";
 import { STATUS_COLOR, STATUS_LABEL, STATUS_ORDER } from "../domain/status";
@@ -57,7 +58,10 @@ export function BoardView() {
   const [over, setOver] = useState<PlayStatus | null>(null);
   const [query, setQuery] = useState("");
   const [announcement, setAnnouncement] = useState("");
+  const [limits, setLimits] = useState<Partial<Record<PlayStatus, number>>>({});
+  const [movedId, setMovedId] = useState<string | null>(null);
   const focusAfterMove = useRef<string | null>(null);
+  const focusAfterMore = useRef<string | null>(null);
 
   const grouped = useMemo(() => {
     // One card per game, however many stores own it; status is shared across owned copies.
@@ -78,6 +82,26 @@ export function BoardView() {
     }
   }, [games]);
 
+  // "Mostrar mais" may leave the page with its last cards: focus continues on the first new one.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once the longer column is on screen.
+  useLayoutEffect(() => {
+    const id = focusAfterMore.current;
+    if (!id) return;
+    focusAfterMore.current = null;
+    document.querySelector<HTMLElement>(`[data-game-id="${CSS.escape(id)}"] .bcard-title`)?.focus();
+  }, [limits]);
+
+  const search = (text: string) => {
+    setQuery(text);
+    setLimits({});
+  };
+
+  const showMore = (status: PlayStatus, column: GameGroup[]) => {
+    const limit = limits[status] ?? COLUMN_PAGE;
+    focusAfterMore.current = column[limit]?.primary.id ?? null;
+    setLimits((all) => ({ ...all, [status]: limit + COLUMN_PAGE }));
+  };
+
   const move = (game: Game, status: PlayStatus, restoreFocus = false, at?: Element | { x: number; y: number }) => {
     if (game.status === status) return;
     if (status === "completed") {
@@ -85,6 +109,7 @@ export function BoardView() {
       if (from) burst(from);
     }
     if (restoreFocus) focusAfterMove.current = game.id;
+    setMovedId(game.id);
     patchGame(game.id, status === "wishlist" ? { status, owned: false, installed: false } : { status, owned: true });
     setAnnouncement(`${game.title} movido para ${STATUS_LABEL[status]}.`);
   };
@@ -98,17 +123,18 @@ export function BoardView() {
           <h1>Quero jogar</h1>
           <p className="muted">Arraste os cards ou escolha um status para mover um jogo.</p>
         </div>
-        <SearchField className="search-lite" label="Filtrar cards" placeholder="Nome ou gênero…" value={query} onChange={setQuery} />
+        <SearchField className="search-lite" label="Filtrar cards" placeholder="Nome ou gênero…" value={query} onChange={search} />
       </header>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
       {query.trim() && totalMatches === 0 && (
         <p className="empty board-no-results" role="status">
-          Nenhum jogo encontrado para “{query.trim()}”. <button type="button" className="link" onClick={() => setQuery("")}>Limpar busca</button>
+          Nenhum jogo encontrado para “{query.trim()}”. <button type="button" className="link" onClick={() => search("")}>Limpar busca</button>
         </p>
       )}
       <div className="board">
         {STATUS_ORDER.map((status) => {
           const col = grouped[status];
+          const shown = visibleCards(col, limits[status] ?? COLUMN_PAGE, movedId);
           return (
             <section
               key={status}
@@ -127,9 +153,14 @@ export function BoardView() {
               <div className="col-body">
                 {col.length === 0 ? (
                   <p className="board-column-empty">{query.trim() ? "Nenhum resultado nesta coluna." : "Nenhum jogo nesta coluna."}</p>
-                ) : col.map(({ primary: game, members }) => (
+                ) : shown.map(({ primary: game, members }) => (
                   <BoardCard key={game.id} game={game} members={members} onMove={(item, next, from) => move(item, next, true, from)} />
                 ))}
+                {shown.length < col.length && (
+                  <Button variant="ghost" className="board-more" aria-label={`Mostrar mais em ${STATUS_LABEL[status]}, ${shown.length} de ${col.length} na tela`} onClick={() => showMore(status, col)}>
+                    Mostrar mais <small>{(col.length - shown.length).toLocaleString("pt-BR")}</small>
+                  </Button>
+                )}
               </div>
             </section>
           );

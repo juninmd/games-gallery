@@ -10,3 +10,5 @@
 .board .board-column-empty { margin: 0; padding: 12px 4px; color: var(--muted); font-size: 12px; text-align: center; }
 .board-no-results { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .board .bcard-cover-open:focus-visible, .board .bcard-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.board .board-more { width: 100%; justify-content: center; }
+.board .board-more small { color: var(--muted); font-weight: 600; }
