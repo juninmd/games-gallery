@@ -7,6 +7,7 @@ import { averageScore, scoreTone, userScore100 } from "../domain/ratings";
 import { STATUS_COLOR, STATUS_LABEL } from "../domain/status";
 import type { Game } from "../domain/types";
 import type { RatingsEntry } from "../domain/ratings";
+import { PlatformTag } from "./Badges";
 import { Cover } from "./Cover";
 
 const TONE: Record<string, string> = { good: "text-aurora", mixed: "text-warn", bad: "text-bad" };
@@ -55,7 +56,7 @@ export function DrawerHero({ game, ratings }: { game: Game; ratings?: RatingsEnt
             {[game.year || null, game.genres.join(" · ") || null].filter(Boolean).join(" · ") || "Sem metadados"}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge style={{ borderColor: platform?.color, color: platform?.color }} title={platform?.name}>{platform?.short ?? game.platformId}</Badge>
+            <PlatformTag id={game.platformId} />
             <Badge><i className="dot" style={{ background: PROVIDER_BY_ID[game.providerId]?.color }} />{PROVIDER_BY_ID[game.providerId]?.name ?? game.providerId}</Badge>
             {game.installed && <Badge tone="success">instalado</Badge>}
           </div>

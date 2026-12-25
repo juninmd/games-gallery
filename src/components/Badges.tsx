@@ -4,10 +4,13 @@ import { PROVIDER_BY_ID } from "../domain/providers";
 import { STATUS_COLOR, STATUS_LABEL } from "../domain/status";
 import type { PlayStatus } from "../domain/types";
 
+/** Platform color toward the text color: on its own, Game Gear's gray or Mega Drive's navy vanish on the dark theme. */
+const ink = (color: string) => `color-mix(in oklab, ${color} 45%, var(--text))`;
+
 export function PlatformTag({ id }: { id: string }) {
   const p = PLATFORM_BY_ID[id];
   return (
-    <Badge style={{ borderColor: p?.color, color: p?.color }} title={p?.name}>
+    <Badge style={p && { borderColor: p.color, color: ink(p.color) }} title={p?.name}>
       {p?.short ?? id}
     </Badge>
   );

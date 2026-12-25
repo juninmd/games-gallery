@@ -25,6 +25,8 @@
 :root[data-theme="light"] body::after { opacity: 0.025; }
 :root[data-theme="light"] .glass { background: linear-gradient(160deg, rgb(255 255 255 / 75%), rgb(255 255 255 / 55%)); border-color: var(--hair); }
 :root[data-theme="light"] .hero-shade { background: linear-gradient(95deg, rgb(246 244 240 / 94%) 18%, rgb(246 244 240 / 62%) 58%, rgb(246 244 240 / 15%)); }
+/* The dark theme's peach links read at 1.8:1 on paper. */
+:root[data-theme="light"] .link { color: #b0431a; }
 :root[data-theme="light"] .mode-seg { background: rgb(20 16 40 / 6%); }
 /* Controls painted with --text as background need light ink once --text turns dark. */
 :root[data-theme="light"] .mode-seg button[aria-pressed="true"],
