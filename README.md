@@ -2,7 +2,15 @@
 
 Aplicativo desktop (Tauri 2 + React 19 + TypeScript + Vite) que cataloga jogos de **PC** (Steam, GOG, Epic, Ubisoft, EA, Battle.net, Game Pass, Amazon, itch.io, Humble, Rockstar, Playnite/Heroic) e de **consoles** (PS1–PS5, PSP, Vita, Xbox → Series, NES → Switch, Sega, retrô), com capas, status (jogando / quero jogar / zerado / abandonado / wishlist) e gerenciamento de **emuladores**. A biblioteca vem dos launchers instalados no computador, não de dados de demonstração.
 
-![Biblioteca](docs/library.png)
+![Biblioteca do Games Gallery com um jogo em destaque e a fileira de jogados recentemente](docs/screenshots/library-dark-1280.png)
+
+| Grade | Caixas |
+|---|---|
+| ![Biblioteca em grade de capas](docs/screenshots/grid.png) | ![Jogos como caixas 3D em prateleiras](docs/screenshots/boxes.png) |
+| **Detalhes do jogo** | **Quero jogar** |
+| ![Página de um jogo com horas, nota e botão Jogar](docs/screenshots/detail.png) | ![Quadro com colunas por status](docs/screenshots/board.png) |
+
+Os jogos e as capas dos prints são inventados. `pnpm shots` abre o app de verdade no navegador, sem rede, e refaz todos.
 
 ## Rodar
 
@@ -28,12 +36,7 @@ Superfícies quase pretas com um degradê ember → rose → orchid como assinat
 - **motion** (`LazyMotion`, carregado depois do primeiro paint): indicador de navegação que desliza entre itens e entrada do destaque. Cards têm tilt 3D e brilho que segue o ponteiro (variáveis CSS, sem re-render) e contadores animados nas estatísticas; tudo respeita `prefers-reduced-motion`.
 - Destaque na Biblioteca (o que você está jogando ou o mais jogado), busca com atalho `/`, logo e ícones do app regenerados (`pnpm tauri icon`).
 
-![Biblioteca](docs/ui/library.png)
-![Grade](docs/ui/grid.png)
-
 O modo **Caixas** mostra cada jogo como a embalagem de varejo da plataforma (estojo de DVD ou Blu-ray, jewel case, UMD, estojo do Switch, caixa de papelão de NES/SNES/N64, clamshell do Mega Drive…) em prateleiras 3D. Clique em uma caixa para girá-la, abrir a tampa e tirar o disco, o cartão ou o cartucho. Usa a capa da loja quando existe e uma arte gerada quando não.
-
-![Caixas](docs/ui/boxes.png)
 
 ### Interface Prisma
 
@@ -49,27 +52,24 @@ O conteúdo ocupa a janela inteira e o fundo assume as cores do jogo em foco (co
 - **Central:** Conexões, Provedores, Pastas, Emuladores e Ajustes juntos, com abas.
 - **Biblioteca:** destaque em carrossel (o que você está jogando, girando sozinho, pausando ao passar o mouse ou focar e com botão para parar de vez; animações respeitam "reduzir movimento" do sistema), números animados e uma barra fixa com o modo de exibição (**Trilhos**, **Grade**, **Compacta**, **Lista**, **Caixas**; `G` alterna), lojas, ordenação e o painel **Filtros** (listas de plataforma, status e tag com miniatura da capa e contagem, com busca quando passam de 8 itens; só instalados, só comprados, em mais de uma loja, emprestados). A tela e os filtros ficam na URL (`?platform=snes&status=playing`). Trilhos agrupam continue jogando, backlog, prontos para jogar, mais jogados, zerados com nota alta, físico/retrô, em mais de uma loja e wishlist; "Ver todos" abre a grade filtrada.
 - **Cards:** tilt 3D com brilho, cor de destaque própria de cada jogo, horas jogadas com um mini-gráfico dos últimos 14 dias, botão de jogar direto no card quando o jogo está instalado e a capa "voa" até a página do jogo.
+- **Escolher por mim:** sorteia um jogo entre os que passam nos filtros da tela e abre a página dele.
 - **Paleta de comandos (`Ctrl`/`⌘` + `K`):** telas, ações, modos de exibição e qualquer título.
 - Zerar um jogo (no detalhe ou no quadro "Quero jogar") solta confete. Tudo respeita `prefers-reduced-motion`.
-
-![Biblioteca](docs/ui/prisma-library.png)
 
 | | Escuro | Claro |
 |---|---|---|
 | 1280 px | ![Biblioteca escura, 1280 px](docs/screenshots/library-dark-1280.png) | ![Biblioteca clara, 1280 px](docs/screenshots/library-light-1280.png) |
 | 760 px | ![Biblioteca escura, 760 px](docs/screenshots/library-dark-760.png) | ![Biblioteca clara, 760 px](docs/screenshots/library-light-760.png) |
 
-Os prints acima são gerados com `pnpm shots` (Playwright, biblioteca fictícia, sem rede), nos dois temas e nas larguras 760 e 1280 px.
-![Busca inteligente](docs/ui/prisma-search.png)
-![Lista](docs/ui/prisma-list.png)
-![Central](docs/ui/prisma-central.png)
+| Busca com filtros | Lista |
+|---|---|
+| ![Busca com os filtros zerado e ROMs aplicados](docs/screenshots/search.png) | ![Biblioteca em lista](docs/screenshots/list.png) |
 
 ### Detalhes do jogo
 
 Página imersiva (abre por cima da tela, com a capa vindo do card) com hero cinematográfico (arte desfocada, capa flutuante, status, horas, minha nota e média pública), três abas (**Visão geral**, **Notas**, **Jogar**; navegáveis com ← →) e barra de ação fixa no rodapé com a ação certa para o estado do jogo (comprar, instalar/preparar, jogar), desinstalar e remover com confirmação em dois cliques. Status em pílulas coloridas, estrelas com prévia ao passar o mouse e contador de horas com `−` / `+` e atalhos `+2 h`, `+5 h`, `+10 h`.
 
-![Detalhes do jogo](docs/ui/prisma-detail.png)
-![Aba Jogar](docs/ui/drawer-play.png)
+![Aba Jogar de um jogo de console: emulador, caminho da ROM e comando exato](docs/screenshots/play.png)
 
 ## Executáveis (Tauri 2)
 
@@ -82,7 +82,7 @@ pnpm tauri build --bundles deb # exemplo: só um formato
 
 ## Releases e atualização automática
 
-**Versão pelos commits.** Em uma execução manual em **Actions → auto-release → Run workflow**, o workflow `auto-release` (`.github/workflows/auto-release.yml`) lê os [Conventional Commits](https://www.conventionalcommits.org/pt-br/) desde a última tag `v*`, calcula a próxima versão, gera as notas, compila os instaladores e publica a release no GitHub (a tag nasce junto). Nada é commitado de volta na `main`: a tag é a versão, e o número é gravado só no checkout do build (`scripts/release/stamp.mjs`).
+**Versão pelos commits.** A cada push na `main` (ou em **Actions → auto-release → Run workflow**), o workflow `auto-release` (`.github/workflows/auto-release.yml`) lê os [Conventional Commits](https://www.conventionalcommits.org/pt-br/) desde a última tag `v*`, calcula a próxima versão, gera as notas, compila os instaladores e publica a release no GitHub (a tag nasce junto). Nada é commitado de volta na `main`: a tag é a versão, e o número é gravado só no checkout do build (`scripts/release/stamp.mjs`).
 
 | Commit | Efeito |
 | --- | --- |
@@ -92,7 +92,7 @@ pnpm tauri build --bundles deb # exemplo: só um formato
 | `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` | não publica nada |
 
 - O título do PR vira a mensagem do squash merge, então o workflow `semantic-pr` confere que ele segue o padrão (`feat(library): modo Caixas`). Para não publicar um commit, escreva `[skip release]` na mensagem.
-- A primeira execução publica a versão do `package.json` (`0.1.0`). Em **Actions → auto-release → Run workflow** dá para forçar uma versão (`1.2.0`) ou publicar sem assinatura (`allow-unsigned`). Releases não rodam automaticamente a cada push para evitar builds macOS/Windows caros; use o dispatch manual (ou uma tag `v*` para gerar apenas os artifacts de build).
+- A primeira execução publica a versão do `package.json` (`0.1.0`). Em **Actions → auto-release → Run workflow** dá para forçar uma versão (`1.2.0`) ou publicar sem assinatura (`allow-unsigned`). Uma tag `v*` gera só os artifacts de build.
 - A release só é publicada depois que todos os instaladores estão anexados; antes disso ela fica em rascunho.
 
 **Atualização dentro do app.** Em **Ajustes → Atualizações** o app compara a versão instalada com a última release do GitHub (`api.github.com/repos/juninmd/games-gallery/releases/latest`, só releases estáveis `vX.Y.Z` deste repositório), mostra as notas e:
@@ -100,11 +100,9 @@ pnpm tauri build --bundles deb # exemplo: só um formato
 - com a chave de assinatura configurada, baixa o instalador assinado, confere a assinatura (minisign, pelo `tauri-plugin-updater`), instala e reinicia;
 - sem ela (ou na versão web), leva à página da release para baixar o instalador.
 
-![Atualizações](docs/ui/updates.png)
-
 O app verifica sozinho ao abrir (no máximo a cada 6 h; dá para desligar em Ajustes) e mostra um aviso na barra lateral quando há versão nova.
 
-**Configuração única (antes do primeiro merge).** O `auto-release` só publica quando a assinatura está configurada, para que a primeira release já possa se atualizar sozinha:
+**Configuração única.** O `auto-release` só publica quando a assinatura está configurada, para que a primeira release já possa se atualizar sozinha:
 
 ```bash
 pnpm tauri signer generate -w ~/.tauri/games-gallery.key   # gera a chave privada (protegida por senha) e a pública
@@ -138,7 +136,11 @@ As telas secundárias carregam quando abertas. A interface mostra o estado de ca
 
 Em telas de até 860 px, a navegação lateral compacta para ícones com nomes acessíveis e dicas ao passar o ponteiro; os indicadores da biblioteca se reorganizam sem cortar conteúdo.
 
-![Emuladores](docs/emulators.png)
+| Emuladores | Plataformas |
+|---|---|
+| ![Catálogo de emuladores](docs/screenshots/emulators.png) | ![Plataformas e o emulador de cada uma](docs/screenshots/platforms.png) |
+| **Estatísticas** | |
+| ![Estatísticas da coleção](docs/screenshots/stats.png) | |
 
 ## Jogos grátis (Epic e PlayStation Plus)
 
@@ -155,8 +157,6 @@ Cada emulador tem a página oficial de download e, quando existe, o comando veri
 - O comando de **launch** de cada emulador segue heurístico, exceto os marcados como verificados na documentação (hoje: shadPS4, Stella e Ymir).
 
 ## Pastas e varredura
-
-![Pastas](docs/folders.png)
 
 - **ROMs:** uma subpasta por plataforma, com os mesmos nomes do ES-DE/RetroArch (`ps2`, `psx`, `snes`, `gc`, “Sony - PlayStation 2”…). Extensões que identificam uma plataforma sozinhas (`.gba`, `.sfc`, `.nsp`…) dispensam a pasta; `.iso/.bin/.chd/.zip/.cso/.gcz/.md…` são compartilhadas entre sistemas e só entram com a pasta. Discos múltiplos e `.cue`+`.bin` viram um jogo só.
 - **Jogos de PC:** a detecção automática lê `libraryfolders.vdf` + `appmanifest_*.acf` de todas as bibliotecas Steam (Windows, macOS e Linux, inclusive Flatpak), o `installed.json` do Legendary e o cache do Heroic (GOG, Amazon e Epic), os `.item` da Epic, `galaxy-2.0.db` (só jogos GOG), `butler.db` do itch.io, o SQLite do Amazon Games e o registro de Ubisoft/Rockstar. Só com a sua chave a Steam Web API é chamada; login, tokens de loja e arquivos de credenciais dos launchers não são tocados. O registro local é tratado como declaração de instalação, e entradas Legendary com verificação pendente mostram um aviso.
@@ -185,8 +185,6 @@ Suas estrelas (1–5) viram 0–100 e são comparadas com a média pública no d
 Nenhuma dessas APIs envia CORS: em `pnpm dev` as chamadas passam por proxy do Vite (`/proxy/*`); no Tauri usam o plugin HTTP com escopo restrito a `store.steampowered.com`, `api.steampowered.com` e `api.rawg.io`. O cache é de 24h e as chaves ficam no cofre do sistema (veja Decisões de segurança).
 
 As leituras de rede têm prazo total de 30 s, inclusive durante o consumo do corpo. Respostas JSON são limitadas a 4 MiB; RSS mantém o limite de caracteres por chamada.
-
-![Notas](docs/ratings.png)
 
 ## Dados reais
 

@@ -19,7 +19,9 @@ Games Gallery: desktop app (Tauri 2) that catalogs PC and console games, with co
 - Test: `pnpm test` (add `VITE_CHECK_COVERS=1` to also check cover URLs)
 - Smoke: `pnpm smoke` (typecheck + test + `smoke:live` + `smoke:native`)
 - Build: `pnpm build` (`tsc --noEmit && vite build`)
-- README screenshots: `pnpm shots` (builds, serves `dist`, Playwright writes `docs/screenshots/`)
+- README screenshots: `pnpm shots` (builds, serves `dist`, Playwright writes `docs/screenshots/`). With another Chromium: `PW_CHROMIUM=/path/to/chromium pnpm shots`
+- One test file: `pnpm vitest run src/domain/launch.test.ts`
+- Rust: `cargo test` and `cargo clippy --all-targets -- -D warnings` inside `src-tauri/`
 
 ## Structure
 
@@ -30,16 +32,19 @@ Games Gallery: desktop app (Tauri 2) that catalogs PC and console games, with co
 - `src/smoke/` — smoke tests (`vitest.smoke.config.ts`)
 - `src-tauri/` — Rust backend, capabilities, icons, `examples/detect`
 - `scripts/release/` — release planning and stamping (`lib.mjs`, `lib.d.mts`)
+- `scripts/shots/` — README screenshots: invented games (`fixture.mjs`), drawn covers (`covers.mjs`), one entry per picture in `SHOTS` (`shoot.mjs`)
 - `docs/` — screenshots, ADRs, competitor notes
 
 ## Conventions
 
 - Commits and PR titles: Conventional Commits (`feat(scope): ...`, `fix: ...`, `feat!: ...`).
-- `auto-release` computes the version and publishes from those commits: `feat` → minor, `fix`/`perf`/`revert` → patch, breaking → major. `docs`, `chore`, `ci` do not publish.
+- Every push to `main` runs `auto-release`: it computes the version from those commits and publishes installers: `feat` → minor, `fix`/`perf`/`revert` → patch, breaking → major. `docs`, `chore`, `ci` do not publish.
 - CI runs `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `cargo clippy --all-targets -- -D warnings` and `cargo test`.
 
 ## Gotchas
 
+- Screenshots never use real games, covers or logos: add an invented title to `scripts/shots/fixture.mjs`.
+- A new screen goes in `src/components/nav.tsx`, and in `SHOTS` when the README shows it.
 - Do not edit the version by hand in `package.json`, `tauri.conf.json` or `Cargo.toml` to release. The tag is the source.
 - Changing `scripts/release/lib.mjs` also requires updating `lib.d.mts` and `src/domain/release.test.ts`.
 - Browser-only runs cannot detect launchers, install emulators or launch games; that needs `pnpm tauri dev`.
