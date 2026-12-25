@@ -2,7 +2,7 @@ import { applyShared } from "../domain/duplicates";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { BackupData } from "../domain/backup";
-import { combineDetections, detectionSummary, importItemsFrom } from "../domain/detect";
+import { combineDetections, detectionSummary, importItemsFrom, noLongerInstalled, uninstalledSummary } from "../domain/detect";
 import { PROVIDER_BY_ID } from "../domain/providers";
 import type { ImportItem } from "../domain/scan/plan";
 import { applyImport } from "../domain/scan/plan";
@@ -88,7 +88,9 @@ export const useLibrary = create<LibraryState>()(
         try {
           const detections = combineDetections((await detectLibraries()).filter((d) => !providerId || d.providerId === providerId));
           tasks.update(key, { progress: 55, detail: detections.map((d) => `${d.providerId}: ${d.games.length}`).join(" · ") });
-          const items = detections.flatMap((d) => importItemsFrom(d, get().games));
+          const plans = detections.map((d) => ({ detection: d, items: importItemsFrom(d, get().games) }));
+          const items = plans.flatMap((p) => p.items);
+          const gone = plans.flatMap((p) => noLongerInstalled(p.detection, p.items, get().games));
           const changed = items.filter((i) => i.kind !== "same");
           if (changed.length) {
             get().importItems(changed, {
@@ -96,7 +98,9 @@ export const useLibrary = create<LibraryState>()(
               name: providerId ? `${PROVIDER_BY_ID[providerId]?.name ?? providerId} (detecção local)` : "Detecção local",
             });
           }
+          const goneIds = new Set(gone.map((g) => g.id));
           set((s) => ({
+            games: goneIds.size ? s.games.map((g) => (goneIds.has(g.id) ? { ...g, installed: false } : g)) : s.games,
             providers: {
               ...s.providers,
               ...Object.fromEntries(
@@ -105,7 +109,7 @@ export const useLibrary = create<LibraryState>()(
             },
           }));
           tasks.update(key, { progress: 100 });
-          toast(detectionSummary(detections));
+          toast(detectionSummary(detections) + uninstalledSummary(gone));
         } catch (e) {
           toast(`Não foi possível ler as bibliotecas: ${errorText(e)}`);
         } finally {

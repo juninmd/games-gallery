@@ -31,6 +31,24 @@ export function importItemsFrom(detection: ProviderDetection, games: Game[]): Im
 }
 
 /**
+ * Games marked as installed that a readable launcher no longer lists: they were uninstalled there.
+ * `items` is the plan of the same scan, so a game matched by title counts as listed. Games without a
+ * store id were typed by hand and are left alone.
+ */
+export function noLongerInstalled(detection: ProviderDetection, items: ImportItem[], games: Game[]): Game[] {
+  if (!detection.available) return [];
+  const listed = new Set(items.map((i) => i.gameId));
+  return games.filter((g) => g.providerId === detection.providerId && g.platformId === "pc" && g.installed && !!(g.storeId ?? g.steamAppId) && !listed.has(g.id));
+}
+
+/** Toast text for `noLongerInstalled`; empty when nothing changed. */
+export function uninstalledSummary(gone: Game[]): string {
+  if (!gone.length) return "";
+  const names = gone.slice(0, 3).map((g) => g.title).join(", ") + (gone.length > 3 ? ` e mais ${gone.length - 3}` : "");
+  return ` ${plural(gone.length, "jogo não está mais instalado", "jogos não estão mais instalados")}: ${names}.`;
+}
+
+/**
  * The Steam Web API lists the whole account; the local manifests are the only proof of what is
  * installed on this machine. Local data wins on `installed`/size, the API adds playtime.
  */
