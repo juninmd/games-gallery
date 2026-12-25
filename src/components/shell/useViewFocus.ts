@@ -18,6 +18,8 @@ export function useViewFocus(view: View, stage: RefObject<HTMLElement | null>) {
     const focusHeading = () => {
       // Searching from another screen opens the library mid-word: the rest of the word belongs to the field.
       if (isTypingOutsideDialog(document.activeElement as HTMLElement | null)) return true;
+      // The person got into the screen before its heading did: moving the focus now would take it from them.
+      if (root.contains(document.activeElement)) return true;
       const h1 = root.querySelector("h1");
       if (!h1) return false;
       h1.tabIndex = -1;
