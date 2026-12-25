@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { hostOs } from "../domain/install";
 import { planLaunch } from "../domain/launch";
 import type { Game } from "../domain/types";
 import { launch } from "../platform/runtime";
@@ -12,7 +13,7 @@ export function useLaunch(game: Game) {
   const emulatorPaths = useLibrary((s) => s.emulatorPaths);
   const toast = useUi((s) => s.toast);
   const [last, setLast] = useState<string | null>(null);
-  const plan = planLaunch(game, { installed: emulators, exePaths: emulatorPaths });
+  const plan = planLaunch(game, { installed: emulators, exePaths: emulatorPaths, os: hostOs(navigator.userAgent) });
 
   const play = async () => {
     const r = await launch(plan);

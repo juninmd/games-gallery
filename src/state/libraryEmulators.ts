@@ -1,3 +1,4 @@
+import { executableNames } from "../domain/emulatorExe";
 import { EMULATOR_BY_ID, EMULATORS } from "../domain/emulators";
 import { commandsFor, hostOs } from "../domain/install";
 import {
@@ -120,7 +121,7 @@ export const emulatorActions = (set: Set, get: Get): EmulatorActions => ({
     if (!nativeAvailable()) return;
     try {
       const paths = await detectEmulators(
-        EMULATORS.map((e) => ({ id: e.id, exe: e.exe })),
+        EMULATORS.map((e) => ({ id: e.id, exes: executableNames(e, hostOs(navigator.userAgent)) })),
         [get().settings.emulatorsDir],
       );
       set(() => ({

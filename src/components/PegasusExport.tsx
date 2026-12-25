@@ -1,6 +1,7 @@
 import { Button } from "@juninmd/sonido";
 import { FileOutput } from "lucide-react";
 import { useMemo } from "react";
+import { hostOs } from "../domain/install";
 import { buildPegasusMetadata } from "../domain/pegasus";
 import { plural } from "../domain/plural";
 import { saveFiles } from "../platform/exportFiles";
@@ -13,7 +14,7 @@ export function PegasusExport() {
   const emulators = useLibrary((s) => s.emulators);
   const emulatorPaths = useLibrary((s) => s.emulatorPaths);
   const toast = useUi((s) => s.toast);
-  const { text, count } = useMemo(() => buildPegasusMetadata(games, { installed: emulators, exePaths: emulatorPaths }), [games, emulators, emulatorPaths]);
+  const { text, count } = useMemo(() => buildPegasusMetadata(games, { installed: emulators, exePaths: emulatorPaths, os: hostOs(navigator.userAgent) }), [games, emulators, emulatorPaths]);
 
   const run = async () => {
     try {

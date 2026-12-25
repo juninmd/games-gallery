@@ -11,7 +11,8 @@ use tauri::{AppHandle, Emitter};
 #[serde(rename_all = "camelCase")]
 pub struct EmulatorProbe {
     pub id: String,
-    pub exe: String,
+    /// Accepted file names, best first: distributions and Flatpak name the same emulator differently.
+    pub exes: Vec<String>,
 }
 
 #[derive(Serialize, Clone)]
@@ -39,6 +40,7 @@ fn search_dirs(extra: &[String]) -> (Vec<PathBuf>, Vec<PathBuf>, Vec<PathBuf>) {
     if let Ok(user) = std::env::var("USERPROFILE") {
         flat.push(PathBuf::from(&user).join("scoop").join("shims"));
     }
+    flat.extend(flatpak_bin_dirs());
     for key in ["ProgramFiles", "ProgramFiles(x86)"] {
         if let Ok(dir) = std::env::var(key) {
             deep.push(PathBuf::from(dir));
@@ -51,6 +53,36 @@ fn search_dirs(extra: &[String]) -> (Vec<PathBuf>, Vec<PathBuf>, Vec<PathBuf>) {
         }
     }
     (flat, deep, uninstall_dirs())
+}
+
+/// Flatpak exports one launcher per app here, named after the app id; desktop sessions often leave
+/// these folders out of PATH.
+#[cfg(target_os = "linux")]
+fn flatpak_bin_dirs() -> Vec<PathBuf> {
+    let user_data = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")));
+    user_data
+        .into_iter()
+        .chain([PathBuf::from("/var/lib")])
+        .map(|dir| dir.join("flatpak/exports/bin"))
+        .collect()
+}
+
+#[cfg(not(target_os = "linux"))]
+fn flatpak_bin_dirs() -> Vec<PathBuf> {
+    Vec::new()
+}
+
+#[cfg(unix)]
+fn runnable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    path.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(not(unix))]
+fn runnable(path: &Path) -> bool {
+    path.is_file()
 }
 
 /// Install folders declared by Windows uninstall entries: where normal installers put emulators.
@@ -106,7 +138,7 @@ fn collect_matches(dir: &Path, wanted: &HashSet<String>, depth: usize, limit: us
         let name = entry.file_name().to_string_lossy().to_lowercase();
         if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
             subdirs.push(entry.path());
-        } else if wanted.contains(&name) && !found.contains_key(&name) {
+        } else if wanted.contains(&name) && !found.contains_key(&name) && runnable(&entry.path()) {
             found.insert(name, entry.path().to_string_lossy().to_string());
         }
     }
@@ -144,24 +176,15 @@ pub async fn detect_emulators(probes: Vec<EmulatorProbe>, extra_dirs: Vec<String
 fn detect_emulators_sync(probes: Vec<EmulatorProbe>, extra_dirs: Vec<String>) -> Vec<EmulatorPresence> {
     let wanted: HashSet<String> = probes
         .iter()
-        .map(|p| p.exe.trim().to_lowercase())
+        .flat_map(|p| &p.exes)
+        .map(|e| e.trim().to_lowercase())
         .filter(|e| !e.is_empty())
         .collect();
     let (flat, deep, shallow) = search_dirs(&extra_dirs);
     let mut found: HashMap<String, String> = HashMap::new();
 
-    for dir in &flat {
-        for name in &wanted {
-            if found.contains_key(name) {
-                continue;
-            }
-            let candidate = dir.join(name);
-            if candidate.is_file() {
-                found.insert(name.clone(), candidate.to_string_lossy().to_string());
-            }
-        }
-    }
-    for (dirs, limit) in [(&shallow, 3usize), (&deep, MAX_DEPTH)] {
+    // Listing instead of joining the name: file names are case-sensitive on Linux (`melonDS`).
+    for (dirs, limit) in [(&flat, 1usize), (&shallow, 3), (&deep, MAX_DEPTH)] {
         for dir in dirs {
             collect_matches(dir, &wanted, 1, limit, &mut found);
             if found.len() >= wanted.len() {
@@ -173,8 +196,8 @@ fn detect_emulators_sync(probes: Vec<EmulatorProbe>, extra_dirs: Vec<String>) ->
     probes
         .into_iter()
         .map(|probe| {
-            let key = probe.exe.trim().to_lowercase();
-            EmulatorPresence { id: probe.id, exe: found.get(&key).cloned() }
+            let exe = probe.exes.iter().find_map(|e| found.get(&e.trim().to_lowercase()).cloned());
+            EmulatorPresence { id: probe.id, exe }
         })
         .collect()
 }
@@ -246,10 +269,40 @@ mod tests {
         std::fs::create_dir_all(&nested).unwrap();
         let exe = nested.join("retroarch.exe");
         std::fs::write(&exe, b"x").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
         let found = resolve_exe("retroarch.exe", std::slice::from_ref(&root));
         assert_eq!(found, Some(exe.to_string_lossy().to_string()));
         assert_eq!(resolve_exe("pcsx2-qt.exe", &[root]), None);
         let _ = std::fs::remove_dir_all(exe.parent().unwrap().parent().unwrap());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn finds_linux_binaries_and_skips_files_that_cannot_run() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = temp_dir("linux");
+        for (name, mode) in [("melonDS", 0o755), ("org.libretro.RetroArch", 0o755), ("dolphin-emu", 0o644)] {
+            let path = root.join(name);
+            std::fs::write(&path, b"x").unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode)).unwrap();
+        }
+        let probe = |id: &str, exes: &[&str]| EmulatorProbe { id: id.into(), exes: exes.iter().map(|e| e.to_string()).collect() };
+        let probes = vec![
+            probe("melonds", &["melonDS", "net.kuribo64.melonDS"]),
+            probe("retroarch", &["games-gallery-no-such-binary", "org.libretro.RetroArch"]),
+            probe("dolphin", &["dolphin-emu"]),
+        ];
+        let dir = root.to_string_lossy().to_string();
+        let found: Vec<bool> = detect_emulators_sync(probes, vec![dir.clone()])
+            .into_iter()
+            .map(|p| p.exe.is_some_and(|e| e.starts_with(&dir)))
+            .collect();
+        assert_eq!(found, [true, true, false]);
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]

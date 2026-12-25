@@ -44,6 +44,12 @@ describe("planLaunch", () => {
     if (plan.kind === "exec") expect(plan.args).toContain("cores/snes9x_libretro.dll");
   });
 
+  it("passes the core by name on Linux, where the cores folder depends on the package", () => {
+    const g = game("snes", "roms", "SMW", 1990, "x", { i: true, rom: "/roms/smw.sfc", emu: "retroarch" });
+    const plan = planLaunch(g, { ...ctx, os: "linux", exePaths: { retroarch: "/usr/bin/retroarch" } });
+    expect(plan.kind === "exec" && plan.args).toEqual(["-L", "snes9x_libretro", "--fullscreen", "/roms/smw.sfc"]);
+  });
+
   it("drops the core flag instead of passing an empty argument when no core is known", () => {
     const retroarch = emulatorsFor("snes").find((e) => e.id === "retroarch")!;
     expect(renderArgs(retroarch, "pc98", "x.hdi")).toEqual(["--fullscreen", "x.hdi"]);

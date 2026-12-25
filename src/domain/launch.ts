@@ -1,7 +1,8 @@
+import { coreArg } from "./emulatorExe";
 import { EMULATOR_BY_ID, defaultEmulator } from "./emulators";
 import { extraArgsIndex } from "./launchArgs";
 import { PROVIDER_BY_ID } from "./providers";
-import type { Emulator, Game } from "./types";
+import type { Emulator, Game, Os } from "./types";
 
 export type LaunchPlan =
   | { kind: "uri"; uri: string; preview: string }
@@ -13,6 +14,8 @@ export interface LaunchContext {
   installed: Record<string, boolean>;
   /** emulatorId -> absolute executable found on disk (real detection). */
   exePaths?: Record<string, string>;
+  /** System the command runs on; Windows when omitted. */
+  os?: Os;
 }
 
 const SAFE_STORE_ID = /^[\w.-]+$/;
@@ -25,7 +28,7 @@ export function resolveEmulator(game: Game): Emulator | undefined {
 }
 
 /** `extras` are the game's own arguments (Game.launchArgs); they are passed verbatim, never expanded. */
-export function renderArgs(emulator: Emulator, platformId: string, rom: string, extras: string[] = []): string[] {
+export function renderArgs(emulator: Emulator, platformId: string, rom: string, extras: string[] = [], os: Os = "windows"): string[] {
   const core = emulator.cores?.[platformId];
   const at = extraArgsIndex(emulator.args);
   const out: string[] = [];
@@ -37,7 +40,7 @@ export function renderArgs(emulator: Emulator, platformId: string, rom: string, 
       return;
     }
     // Function replacers: a string replacement would expand `$&`, `$$` etc. found in the path.
-    out.push(a.replaceAll("{rom}", () => rom).replaceAll("{core}", () => `cores/${core}.dll`));
+    out.push(a.replaceAll("{rom}", () => rom).replaceAll("{core}", () => coreArg(core!, os)));
   });
   if (at >= emulator.args.length) out.push(...extras);
   return out;
@@ -71,7 +74,7 @@ function planEmulated(game: Game, ctx: LaunchContext): LaunchPlan {
   if (rom.startsWith("-")) {
     return { kind: "blocked", reason: "Caminho da ROM não pode começar com “-”." };
   }
-  const args = renderArgs(emulator, game.platformId, rom, game.launchArgs);
+  const args = renderArgs(emulator, game.platformId, rom, game.launchArgs, ctx.os);
   const exe = ctx.exePaths?.[emulator.id] ?? emulator.exe;
   return { kind: "exec", exe, args, preview: [exe, ...args].map(quote).join(" ") };
 }

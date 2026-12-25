@@ -204,7 +204,7 @@ Nada de biblioteca de demonstração: o app lê o que existe no computador e o q
 | Battle.net | instalados: `ProgramData/Battle.net/Agent/product.db` (protobuf, leitor com limites) + entradas de desinstalação da Blizzard |
 | Xbox app | instalados: `<unidade>:\XboxGames\*\Content\MicrosoftGame.Config` (identidade do pacote + nome de exibição) |
 | Rockstar | chave `InstallFolder` no registro do Windows |
-| Emuladores | cada executável do catálogo é procurado no `PATH`, WinGet Links, Scoop shims, `Program Files` e na pasta configurada em Ajustes |
+| Emuladores | cada executável do catálogo é procurado no `PATH`, WinGet Links, Scoop shims, `Program Files`, launchers do Flatpak (Linux) e na pasta configurada em Ajustes |
 
 - **Instalar/desinstalar jogo** abre o fluxo da própria loja (`steam://install/…`, `steam://uninstall/…`, `com.epicgames.launcher://apps/…?action=install|uninstall`). O app não baixa nem apaga arquivos de jogo.
 - **Instalar/remover emulador** roda o gerenciador de pacotes de verdade (`winget`, `scoop`, `flatpak`, `brew`) com argv explícito, sem shell, e mostra a saída real linha por linha. O botão pede confirmação antes.
