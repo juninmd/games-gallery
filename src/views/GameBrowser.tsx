@@ -90,7 +90,13 @@ export function GameBrowser({ scope }: { scope: "all" | "installed" }) {
 
   return (
     <>
-      {showHero ? <HeroCarousel slides={slides} groups={allGroups} /> : (
+      {showHero ? (
+        <>
+          {/* The highlight replaces the visible title, but the screen still needs one to announce and to focus. */}
+          <h1 className="sr-only">Biblioteca</h1>
+          <HeroCarousel slides={slides} groups={allGroups} />
+        </>
+      ) : (
         <header className="lib-head">
           <span className="eyebrow">Sua coleção</span>
           <h1 className="lib-title text-gradient">{scope === "installed" ? "Instalados" : platform ? platform.name : filtering ? "Resultados" : "Biblioteca"}</h1>
