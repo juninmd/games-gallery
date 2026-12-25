@@ -33,8 +33,17 @@ export function recentGameIds(list: PlaySession[], limit: number): string[] {
   return [...seen];
 }
 
-/** Hours to add to `Game.playtimeH`, rounded to one decimal like the rest of the UI. */
+/** Hours rounded to one decimal, like `Game.playtimeH` and the rest of the UI. */
 export const minutesToHours = (minutes: number) => Math.round((minutes / 60) * 10) / 10;
+
+/**
+ * Hours the next session adds to a game, given its earlier sessions. Rounding the running total instead of
+ * each session keeps the sum right: thirty 2-minute sessions are 1 h, not 0 h.
+ */
+export function hoursToAdd(list: PlaySession[], gameId: string, minutes: number): number {
+  const before = list.reduce((sum, s) => (s.gameId === gameId ? sum + (s.minutes ?? 0) : sum), 0);
+  return minutesToHours(before + minutes) - minutesToHours(before);
+}
 
 const ISO = /^\d{4}-\d{2}-\d{2}T/;
 

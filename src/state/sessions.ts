@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { appendSession, minutesToHours, sanitizeSessions, sessionMinutes, type PlaySession } from "../domain/sessions";
+import { appendSession, hoursToAdd, sanitizeSessions, sessionMinutes, type PlaySession } from "../domain/sessions";
 import { onEmulatorExit } from "../platform/native";
 import { appStorage } from "../platform/stateStorage";
 import { useLibrary } from "./library";
@@ -34,13 +34,13 @@ export const useSessions = create<SessionsState>()(
         const run = get().running[pid];
         if (!run) return;
         const minutes = sessionMinutes(run.startMs, now);
+        const hours = hoursToAdd(get().sessions, run.gameId, minutes);
         const { [pid]: _done, ...running } = get().running;
         set((s) => ({
           running,
           sessions: appendSession(s.sessions, { gameId: run.gameId, start: new Date(run.startMs).toISOString(), minutes, kind: "exec" }),
         }));
         const game = useLibrary.getState().games.find((g) => g.id === run.gameId);
-        const hours = minutesToHours(minutes);
         if (game && hours > 0) useLibrary.getState().patchGame(game.id, { playtimeH: Math.round((game.playtimeH + hours) * 10) / 10 });
       },
       replace: (sessions) => set({ sessions: sanitizeSessions(sessions) }),
