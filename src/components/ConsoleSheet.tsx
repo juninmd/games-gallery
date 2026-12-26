@@ -31,7 +31,7 @@ export function ConsoleSheet({ platform, games, onClose, onBrowse }: Props) {
       {sheet && (
         <>
           <figure className="cs-photo" style={{ "--c": platform?.color } as React.CSSProperties}>
-            <img src={sheet.photo} alt={`Foto do ${platform?.name}`} decoding="async" />
+            <img src={sheet.photo} alt={`Foto do ${platform?.name}`} loading="lazy" decoding="async" />
           </figure>
           <p className="cs-history">{sheet.history}</p>
           <dl className="cs-specs">

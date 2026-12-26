@@ -5,7 +5,7 @@ import { addTag, canLend, loanDays, MAX_LOAN_NAME, MAX_TAG_LEN, removeTag, tagCo
 import type { Game } from "../domain/types";
 import { useLibrary } from "../state/library";
 
-const chip = "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition-all duration-200 ease-expo active:scale-95";
+const chip = "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition-[background-color,border-color,color,transform] duration-200 ease-expo active:scale-95 sm:min-h-8";
 const off = "border-white/10 bg-white/[0.04] text-fog hover:text-mist hover:border-white/25";
 const on = "border-aurora/60 bg-aurora/15 text-aurora";
 
@@ -30,7 +30,7 @@ function TagEditor({ game }: { game: Game }) {
         {tags.map((t) => (
           <span key={t} className={`${chip} ${on}`}>
             <Tag size={12} aria-hidden />{t}
-            <button type="button" aria-label={`Remover tag ${t}`} className="-mr-1 rounded-full p-0.5 hover:bg-white/10" onClick={() => patchGame(game.id, removeTag(game, t))}>
+            <button type="button" aria-label={`Remover tag ${t}`} className="-mr-1 grid size-6 place-items-center rounded-full hover:bg-white/10" onClick={() => patchGame(game.id, removeTag(game, t))}>
               <X size={12} aria-hidden />
             </button>
           </span>

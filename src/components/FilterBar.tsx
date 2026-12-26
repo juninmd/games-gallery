@@ -109,7 +109,7 @@ export function FilterBar({ lockInstalled = false }: { lockInstalled?: boolean }
           <Dices size={14} aria-hidden /> Escolher por mim
         </button>
         <SavedViews />
-        <button type="button" className="bar-btn" popoverTarget="library-filters" aria-label={`Mais filtros${extra ? `, ${extra} ativos` : ""}`}>
+        <button type="button" className="bar-btn" popoverTarget="library-filters" aria-label={`Mais filtros${extra ? `, ${extra} ativos` : ""}`} aria-haspopup="dialog" aria-controls="library-filters">
           <SlidersHorizontal size={14} aria-hidden /> Filtros{extra > 0 && <span className="bar-count">{extra}</span>}
         </button>
         <Select className="bar-select" label="Ordenar" value={filter.sort} onChange={(v) => setFilter({ sort: v as SortKey })} options={SORTS.map(([value, label]) => ({ value, label }))} />

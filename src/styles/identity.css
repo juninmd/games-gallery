@@ -39,10 +39,9 @@ body::after {
 ::-webkit-scrollbar-thumb:hover { background: #3b4262; background-clip: padding-box; border: 2px solid transparent; }
 :focus-visible { outline: 2px solid #ff6a8e; outline-offset: 2px; }
 
-.app { transition: grid-template-columns 0.5s var(--ease); }
 .main { padding: 32px 40px 72px; }
 @media (max-width: 860px) { .main { padding: 20px 16px 56px; } }
-.view-enter { animation: rise 0.55s var(--ease) both; }
+.view-enter { animation: rise 0.45s var(--ease) both; }
 
 h1, h2, h3 { font-family: "Bricolage Grotesque Variable", "Inter Variable", sans-serif; letter-spacing: -0.02em; }
 h1 { font-size: 34px; font-weight: 700; line-height: 1.05; }
@@ -52,8 +51,8 @@ h3 { font-size: 16px; font-weight: 650; }
 
 /* controls */
 select option, select optgroup { background: #11141e; color: var(--text); }
-.icon-btn { border-radius: 12px; background: rgb(255 255 255 / 6%); border-color: rgb(255 255 255 / 10%); transition: background 0.2s, transform 0.2s var(--ease); }
-.icon-btn:hover { background: rgb(255 255 255 / 12%); transform: rotate(90deg); }
+.icon-btn { border-radius: 12px; background: rgb(255 255 255 / 6%); border-color: rgb(255 255 255 / 10%); transition: background-color 0.2s, transform 0.2s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .icon-btn:hover { background: rgb(255 255 255 / 12%); transform: rotate(90deg); } }
 .link { color: #ffa17a; }
 
 /* surfaces */
@@ -64,10 +63,12 @@ select option, select optgroup { background: #11141e; color: var(--text); }
 }
 .panel, .vcard { backdrop-filter: blur(14px); }
 .panel, .vcard, .freebie, .pcard, .bcard { transition: transform 0.35s var(--ease), border-color 0.25s, box-shadow 0.35s var(--ease); }
-.vcard:hover, .freebie:hover, .pcard:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift, 0 30px 60px -22px #000c); border-color: rgb(255 138 76 / 40%); }
+@media (hover: hover) and (pointer: fine) {
+  .vcard:hover, .freebie:hover, .pcard:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift, 0 30px 60px -22px #000c); border-color: rgb(255 138 76 / 40%); }
+}
 .pcard { background: linear-gradient(150deg, color-mix(in srgb, var(--c) 30%, #0e111a), #0e111a 72%); border-radius: 18px; }
 .bcard { background: rgb(255 255 255 / 4%); border-radius: 14px; }
-.bcard:hover { transform: translateX(3px); border-color: rgb(255 138 76 / 45%); }
+@media (hover: hover) and (pointer: fine) { .bcard:hover { transform: translateX(3px); border-color: rgb(255 138 76 / 45%); } }
 .col { border-radius: 20px; border-top: 3px solid var(--c); }
 .col.over { box-shadow: inset 0 0 0 1px var(--c), 0 18px 40px -18px var(--c); }
 .discovery-empty { border-style: dashed; border-radius: 24px; background: radial-gradient(420px 220px at 50% 0, rgb(255 77 141 / 14%), transparent), rgb(255 255 255 / 2%); }
@@ -83,8 +84,8 @@ select option, select optgroup { background: #11141e; color: var(--text); }
 .bar-track { background: rgb(255 255 255 / 8%); }
 
 /* tags, pills, segmented */
-.seg button { border-radius: 999px; border-color: rgb(255 255 255 / 10%); background: rgb(255 255 255 / 4%); transition: all 0.2s var(--ease); }
-.seg button:hover { border-color: var(--c); }
+.seg button { border-radius: 999px; border-color: rgb(255 255 255 / 10%); background: rgb(255 255 255 / 4%); transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.2s var(--ease), transform 0.18s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .seg button:hover { border-color: var(--c); } }
 .seg button.on { background: color-mix(in srgb, var(--c) 28%, transparent); box-shadow: 0 0 0 1px var(--c), 0 8px 22px -10px var(--c); }
 .pagination > span { font-variant-numeric: tabular-nums; }
 .stats div { border-radius: 16px; position: relative; overflow: hidden; }
@@ -98,6 +99,6 @@ select option, select optgroup { background: #11141e; color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .view-enter { animation: none !important; } }
 
 /* emulator chip on game cards */
-.emu-chip { display: inline-flex; align-items: center; gap: 4px; justify-self: start; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; border: 1px solid rgb(255 255 255 / 12%); background: rgb(255 255 255 / 4%); }
-.emu-chip.on { color: var(--accent-2); border-color: rgb(70 240 193 / 45%); }
-.emu-chip.off { color: var(--warn); border-color: rgb(255 193 94 / 45%); }
+.emu-chip { display: inline-flex; align-items: center; gap: 4px; justify-self: start; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; border: 1px solid color-mix(in oklab, currentColor 35%, transparent); background: rgb(255 255 255 / 4%); }
+.emu-chip.on { color: var(--accent-2); border-color: color-mix(in oklab, currentColor 45%, transparent); }
+.emu-chip.off { color: var(--warn); border-color: color-mix(in oklab, currentColor 45%, transparent); }

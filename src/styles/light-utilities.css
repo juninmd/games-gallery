@@ -1,0 +1,42 @@
+/* Light-theme utility overrides. They live in the utilities layer so they beat the
+   generated white-alpha utilities without !important; brand fills keep their bright tokens. */
+@layer utilities {
+  :root[data-theme="light"] .text-aurora { color: #0a6b55; }
+  :root[data-theme="light"] .text-ember { color: #9a3d17; }
+  :root[data-theme="light"] .text-rose { color: #b3245a; }
+  :root[data-theme="light"] .text-orchid { color: #653aad; }
+  :root[data-theme="light"] .text-sky { color: #0b6a99; }
+
+  :root[data-theme="light"] .text-gradient {
+    background-image: linear-gradient(100deg, #9a3d17, #b3245a 55%, #653aad);
+  }
+
+  /* White-alpha borders and fills disappear on paper: map the exact utility tokens to ink tints. */
+  :root[data-theme="light"] [class~="border-white/10"],
+  :root[data-theme="light"] [class~="border-white/20"],
+  :root[data-theme="light"] [class~="border-white/25"],
+  :root[data-theme="light"] [class~="border-t"][class~="border-white/10"] {
+    border-color: rgb(20 16 40 / 14%);
+  }
+  :root[data-theme="light"] [class~="bg-white/[0.03]"],
+  :root[data-theme="light"] [class~="bg-white/[0.04]"],
+  :root[data-theme="light"] [class~="bg-white/[0.06]"],
+  :root[data-theme="light"] [class~="bg-white/[0.07]"],
+  :root[data-theme="light"] [class~="bg-white/[0.08]"],
+  :root[data-theme="light"] [class~="bg-white/10"] {
+    background-color: rgb(20 16 40 / 5%);
+  }
+  :root[data-theme="light"] [class~="ring-white/20"] {
+    --tw-ring-color: rgb(20 16 40 / 15%);
+  }
+  :root[data-theme="light"] [class~="hover:bg-white/10"]:hover,
+  :root[data-theme="light"] [class~="hover:bg-white/[0.07]"]:hover {
+    background-color: rgb(20 16 40 / 7%);
+  }
+  :root[data-theme="light"] [class~="hover:border-white/25"]:hover {
+    border-color: rgb(20 16 40 / 22%);
+  }
+  :root[data-theme="light"] [class~="border-aurora/60"] {
+    border-color: rgb(10 107 85 / 45%);
+  }
+}

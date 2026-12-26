@@ -59,7 +59,6 @@ export function CommandPalette() {
     <SonidoPalette
       open={open}
       onClose={() => setOpen(false)}
-      onOpen={() => setOpen(!useUi.getState().paletteOpen)}
       commands={commands}
       label="Paleta de comandos"
       placeholder="Buscar telas, ações e jogos…"

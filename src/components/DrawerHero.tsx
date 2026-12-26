@@ -14,8 +14,8 @@ const TONE: Record<string, string> = { good: "text-aurora", mixed: "text-warn", 
 
 function Tile({ icon, label, value, tone = "" }: { icon: React.ReactNode; label: string; value: string; tone?: string }) {
   return (
-    <div className="glass rounded-2xl px-3.5 py-3">
-      <dt className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fog">{icon}{label}</dt>
+    <div className="glass min-w-0 rounded-2xl px-2.5 py-3 sm:px-3.5">
+      <dt className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-fog sm:gap-1.5 sm:text-[10.5px] sm:tracking-[0.14em]">{icon}{label}</dt>
       <dd className={`m-0 mt-1 font-display text-[22px] font-bold leading-none tabular-nums ${tone || "text-mist"}`}>{value}</dd>
     </div>
   );
@@ -28,12 +28,14 @@ export function DrawerHero({ game, ratings }: { game: Game; ratings?: RatingsEnt
   const avg = ratings ? averageScore(ratings.scores) : undefined;
   const mine = userScore100(game.rating);
   const color = STATUS_COLOR[game.status];
+  // Status hues are graphic tokens; blend them toward ink so the label clears 4.5:1 in both themes.
+  const statusInk = `color-mix(in oklab, ${color} 50%, var(--text))`;
 
   return (
     <header className="relative isolate overflow-hidden px-6 pb-6 pt-14 sm:px-10">
       {game.coverUrl && !artFailed ? (
         <img
-          src={game.coverUrl} alt="" aria-hidden decoding="async" onError={() => setArtFailed(true)}
+          src={game.coverUrl} alt="" aria-hidden width={300} height={400} decoding="async" onError={() => setArtFailed(true)}
           className="absolute inset-0 -z-20 size-full scale-150 object-cover opacity-60 blur-3xl saturate-150"
         />
       ) : (
@@ -42,11 +44,11 @@ export function DrawerHero({ game, ratings }: { game: Game; ratings?: RatingsEnt
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-ink-900/10 via-ink-900/60 to-ink-900" />
 
       <div className="flex items-end gap-5">
-        <div className="drawer-cover w-[128px] shrink-0 -rotate-2 shadow-lift transition-transform duration-500 ease-expo hover:rotate-0 hover:scale-105 sm:w-[200px]"><Cover game={game} /></div>
+        <div className="drawer-cover w-[128px] shrink-0 -rotate-2 shadow-lift transition-transform duration-500 ease-expo hover:rotate-0 hover:scale-105 sm:w-[200px]"><Cover game={game} priority /></div>
         <div className="grid min-w-0 gap-2.5 pb-1">
           <span
             className="inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-            style={{ color, borderColor: `${color}66`, background: `${color}1f` }}
+            style={{ color: statusInk, borderColor: `color-mix(in oklab, ${color} 55%, var(--text))`, background: `color-mix(in oklab, ${color} 12%, transparent)` }}
           >
             <i className="size-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
             {STATUS_LABEL[game.status]}

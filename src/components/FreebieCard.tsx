@@ -35,7 +35,7 @@ export function FreebieCard({ freebie: f, platformId }: { freebie: Freebie; plat
     <article className="freebie">
       <div className="freebie-art">
         {f.imageUrl && !broken ? (
-          <img src={f.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+          <img src={f.imageUrl} alt="" width={200} height={300} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
         ) : (
           <span className="freebie-fallback"><Gift size={28} aria-hidden /></span>
         )}

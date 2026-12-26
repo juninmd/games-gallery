@@ -1,17 +1,15 @@
 import { ErrorBoundary, ToastProvider } from "@juninmd/sonido";
 import { LazyMotion, MotionConfig } from "motion/react";
 import { type ErrorInfo, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { AddGameModal } from "./components/AddGameModal";
-import { CommandPalette } from "./components/CommandPalette";
 import { GameDrawer } from "./components/GameDrawer";
 import { Toasts } from "./components/Overlays";
-import { ShortcutsHelp } from "./components/ShortcutsHelp";
 import { SkeletonGrid } from "./components/states";
 import { isCentral } from "./components/nav";
 import { AmbientBackdrop } from "./components/shell/AmbientBackdrop";
 import { CentralTabs } from "./components/shell/CentralTabs";
 import { MainNav } from "./components/shell/MainNav";
 import { DropImport } from "./components/shell/DropImport";
+import { GlobalHotkeys } from "./components/shell/GlobalHotkeys";
 import { Intro } from "./components/shell/Intro";
 import { OfflineBanner } from "./components/shell/OfflineBanner";
 import { TitleBar } from "./components/shell/TitleBar";
@@ -31,6 +29,18 @@ import { GameBrowser } from "./views/GameBrowser";
 
 // Animation features load after first paint so they stay out of the entry chunk.
 const loadMotionFeatures = () => import("./motionFeatures").then((m) => m.default);
+
+// Dialogs open on intent: their code stays out of the initial bundle until first use.
+const LazyAddGameModal = lazy(() => import("./components/AddGameModal").then((m) => ({ default: m.AddGameModal })));
+const LazyCommandPalette = lazy(() => import("./components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
+const LazyShortcutsHelp = lazy(() => import("./components/ShortcutsHelp").then((m) => ({ default: m.ShortcutsHelp })));
+
+/** Keeps a lazy dialog mounted after its first open so its native close/focus return still runs. */
+function useEverOpened(open: boolean): boolean {
+  const [ever, setEver] = useState(open);
+  if (open && !ever) setEver(true);
+  return ever;
+}
 
 /** StrictMode mounts effects twice in dev; detection should read the disk once per session. */
 let booted = false;
@@ -57,8 +67,13 @@ function CurrentView() {
   const tvMode = useUi((s) => s.tvMode);
   const theme = useUi((s) => s.theme);
   useGamepad();
-  useEffect(() => { document.documentElement.classList.toggle("tv-mode", tvMode); }, [tvMode]);
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("tv-mode", tvMode);
+  }, [tvMode]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f6f4f0" : "#07080d");
+  }, [theme]);
   const [attempt, setAttempt] = useState(0);
   const loader = loaders[view];
   // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` re-creates the lazy view on retry.
@@ -84,6 +99,12 @@ function DrawerBoundary() {
 
 export function App() {
   const view = useUi((s) => s.view);
+  const addOpen = useUi((s) => s.addOpen);
+  const paletteOpen = useUi((s) => s.paletteOpen);
+  const shortcutsOpen = useUi((s) => s.shortcutsOpen);
+  const everAdd = useEverOpened(addOpen);
+  const everPalette = useEverOpened(paletteOpen);
+  const everShortcuts = useEverOpened(shortcutsOpen);
   const stage = useRef<HTMLDivElement>(null);
   const layout = useShellLayout();
   useUrlState();
@@ -112,9 +133,10 @@ export function App() {
     <LazyMotion features={loadMotionFeatures} strict>
     <ToastProvider>
     <div className="app" data-layout={layout} data-frame={isTauri() ? "custom" : undefined}>
+      <a className="skip-link" href="#main-content">Pular para o conteúdo</a>
       <AmbientBackdrop />
       <TitleBar />
-      <main className="main">
+      <main id="main-content" tabIndex={-1} className="main">
         <TopBar />
         <OfflineBanner />
         <div className="stage" ref={stage}>
@@ -124,9 +146,10 @@ export function App() {
       </main>
       <MainNav />
       <DrawerBoundary />
-      <AddGameModal />
-      <CommandPalette />
-      <ShortcutsHelp />
+      <Suspense fallback={null}>{everAdd && <LazyAddGameModal />}</Suspense>
+      <Suspense fallback={null}>{everPalette && <LazyCommandPalette />}</Suspense>
+      <Suspense fallback={null}>{everShortcuts && <LazyShortcutsHelp />}</Suspense>
+      <GlobalHotkeys />
       <Toasts />
       <DropImport />
       <Intro />

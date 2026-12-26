@@ -53,7 +53,7 @@ export function StoresPanel({ game }: { game: Game }) {
                 type="button"
                 onClick={() => select(m.id)}
                 aria-current={current ? "true" : undefined}
-                className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-200 ease-expo hover:-translate-y-0.5 ${current ? "border-white/25 bg-white/[0.08]" : "border-white/10 bg-white/[0.03] hover:border-white/20"}`}
+                className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-[background-color,border-color,transform] duration-200 ease-expo hover:-translate-y-0.5 ${current ? "border-white/25 bg-white/[0.08]" : "border-white/10 bg-white/[0.03] hover:border-white/20"}`}
               >
                 <i className="size-3 shrink-0 rounded-full" style={{ background: p?.color ?? "#777" }} aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-semibold text-mist">{p?.name ?? m.providerId}</span>

@@ -56,6 +56,8 @@ export function TopBar() {
           className="top-profile"
           popoverTarget="profile-panel"
           aria-label={`Nível ${profile.level}, ${profile.title}. Abrir perfil`}
+          aria-haspopup="dialog"
+          aria-controls="profile-panel"
           title={`Nível ${profile.level} · ${profile.title}`}
         >
           <LevelRing level={profile.level} progress={profile.progress} size={44} />

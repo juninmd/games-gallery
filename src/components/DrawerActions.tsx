@@ -28,7 +28,7 @@ export function DrawerActions({ game, launch }: { game: Game; launch: LaunchStat
     return () => clearTimeout(t);
   }, [confirming]);
 
-  const primary = "group relative flex min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-2xl bg-signature px-5 py-3 text-[15px] font-semibold text-white shadow-glow transition-all duration-300 ease-expo hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
+  const primary = "group relative flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-signature px-5 py-3 text-[15px] font-semibold text-ink-deep shadow-[0_12px_28px_-16px_rgb(255_77_141/45%)] transition-[transform,filter,opacity] duration-200 ease-expo hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
 
   const askUninstall = async () => {
     if (!window.confirm(uninstallQuestion(game))) return;
@@ -48,7 +48,6 @@ export function DrawerActions({ game, launch }: { game: Game; launch: LaunchStat
           <button type="button" className={primary} onClick={() => patchGame(game.id, { owned: true, status: "backlog" })}>Marcar como comprado</button>
         ) : game.installed ? (
           <button type="button" className={primary} onClick={play} disabled={plan.kind === "blocked"}>
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/4 animate-sheen bg-white/25 blur-md" />
             <Play size={18} aria-hidden className="relative fill-current" /> <span className="relative">Jogar</span>
           </button>
         ) : (
@@ -81,7 +80,7 @@ export function DrawerActions({ game, launch }: { game: Game; launch: LaunchStat
           onClick={() => { if (confirming) { removeGame(game.id); select(null); } else setConfirming(true); }}
           aria-label={confirming ? "Confirmar remoção da biblioteca" : "Remover da biblioteca"}
           title={confirming ? "Clique de novo para confirmar" : "Remover da biblioteca"}
-          className={`flex h-12 items-center justify-center gap-2 rounded-2xl border text-sm font-semibold transition-all duration-300 ease-expo ${confirming ? "border-bad/60 bg-bad/15 px-4 text-bad" : "w-12 border-white/10 bg-white/[0.06] text-fog hover:border-bad/50 hover:text-bad"}`}
+          className={`flex h-12 items-center justify-center gap-2 rounded-2xl border text-sm font-semibold transition-[background-color,border-color,color,transform] duration-200 ease-expo ${confirming ? "border-bad/60 bg-bad/15 px-4 text-bad" : "w-12 border-white/10 bg-white/[0.06] text-fog hover:border-bad/50 hover:text-bad"}`}
         >
           <Trash2 size={17} aria-hidden /> {confirming && "Remover?"}
         </button>

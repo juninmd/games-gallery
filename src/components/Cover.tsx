@@ -5,7 +5,7 @@ import { PLATFORM_BY_ID } from "../domain/platforms";
 import type { Game } from "../domain/types";
 
 /** Real art when available; otherwise a generated cover tinted with the platform color. */
-export function Cover({ game }: { game: Pick<Game, "title" | "platformId" | "coverUrl"> }) {
+export function Cover({ game, priority = false }: { game: Pick<Game, "title" | "platformId" | "coverUrl">; priority?: boolean }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [cached, setCached] = useState<{ from: string; src: string } | null>(null);
   const platform = PLATFORM_BY_ID[game.platformId];
@@ -23,12 +23,15 @@ export function Cover({ game }: { game: Pick<Game, "title" | "platformId" | "cov
     <div className="cover" style={{ "--c": platform?.color ?? "#555" } as React.CSSProperties}>
       {src ? (
         <>
-          <img className="cover-bg" src={src} alt="" aria-hidden loading="lazy" decoding="async" />
+          <img className="cover-bg" src={src} alt="" aria-hidden width={300} height={400} loading={priority ? "eager" : "lazy"} decoding="async" />
           <img
             className="cover-img"
             src={src}
             alt={`Capa de ${game.title}`}
-            loading="lazy"
+            width={300}
+            height={400}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             decoding="async"
             onError={() => setFailedUrl(src)}
           />
