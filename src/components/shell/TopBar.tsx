@@ -43,7 +43,7 @@ export function TopBar() {
         </button>
         <button
           type="button"
-          className="top-btn"
+          className="top-btn top-btn-palette"
           onClick={() => setPaletteOpen(true)}
           aria-label={`Paleta de comandos (${isMac ? "⌘" : "Ctrl+"}K)${taskCount ? `, ${plural(taskCount, "tarefa", "tarefas")} em andamento` : ""}`}
           title={`Buscar ou ir para… (${isMac ? "⌘" : "Ctrl+"}K)`}

@@ -16,7 +16,8 @@
   --glass-1: rgb(20 16 40 / 4%);
   --glass-2: rgb(20 16 40 / 8%);
   --hair: rgb(20 16 40 / 12%);
-  --bar-bg: rgb(255 255 255 / 80%);
+  --bar-bg: rgb(255 255 255 / 94%);
+  --track: #84817a;
   --color-ink-950: #ffffff;
   --color-ink-900: #f7f5f1;
   --color-ink-800: #efece6;
@@ -56,6 +57,6 @@
 }
 :root[data-theme="light"] .bcard { background: rgb(255 255 255 / 72%); border-color: var(--hair); }
 :root[data-theme="light"] .hero-eyebrow { background: rgb(20 16 40 / 5%); border-color: var(--hair); }
-:root[data-theme="light"] .hero-progress-track { background: rgb(20 16 40 / 12%); }
-:root[data-theme="light"] .bar-track { background: rgb(20 16 40 / 10%); }
+:root[data-theme="light"] .hero-progress-track { background: var(--track); }
+:root[data-theme="light"] .bar-track { background: var(--track); }
 :root[data-theme="light"] .trophy-src[data-src="ra"] { color: #5c3aa8; background: rgb(101 58 173 / 14%); }

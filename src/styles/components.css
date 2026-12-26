@@ -49,7 +49,7 @@
 .score-row.mine { --t: var(--accent); }
 .score-label { grid-area: l; font-size: 13px; }
 .score-row b { grid-area: n; text-align: right; color: var(--t); font-size: 16px; }
-.score-bar { grid-area: b; height: 6px; background: rgb(255 255 255 / 10%); border-radius: 4px; overflow: hidden; }
+.score-bar { grid-area: b; height: 6px; background: var(--track); border-radius: 4px; overflow: hidden; }
 .score-bar div { height: 100%; background: var(--t); }
 .score-row small { grid-area: s; color: var(--muted); font-size: 11px; }
 .sources li { margin-bottom: 6px; }
@@ -58,7 +58,7 @@
 .two { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
 @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
 
-.board { display: grid; grid-template-columns: repeat(5, minmax(196px, 1fr)); gap: 14px; overflow-x: auto; align-items: start; }
+.board { position: relative; display: grid; grid-template-columns: repeat(5, minmax(196px, 1fr)); gap: 14px; overflow-x: auto; align-items: start; }
 .col { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: var(--radius); padding: 12px; min-height: 240px; }
 .col.over { background: color-mix(in srgb, var(--c) 14%, var(--panel)); }
 .col h2 { display: flex; justify-content: space-between; margin-bottom: 10px; color: color-mix(in oklab, var(--c) 50%, var(--text)); }

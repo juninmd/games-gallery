@@ -12,6 +12,7 @@
   --bad: #ff5d73;
   --radius: 16px;
   --signature: linear-gradient(115deg, #ff8a4c 0%, #ff4d8d 52%, #a56bff 100%);
+  --track: #6a6d7c;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   font-family: "Inter Variable", "Segoe UI Variable", system-ui, sans-serif;
   font-feature-settings: "cv11", "ss03";
@@ -81,7 +82,7 @@ select option, select optgroup { background: #11141e; color: var(--text); }
 .cover-plat { letter-spacing: 0.16em; }
 .score-bar div { background: linear-gradient(90deg, #46f0c1, #5cc8ff); }
 .bar-track i { background: var(--signature); }
-.bar-track { background: rgb(255 255 255 / 8%); }
+.bar-track { background: var(--track); }
 
 /* tags, pills, segmented */
 .seg button { border-radius: 999px; border-color: rgb(255 255 255 / 10%); background: rgb(255 255 255 / 4%); transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.2s var(--ease), transform 0.18s var(--ease); }
