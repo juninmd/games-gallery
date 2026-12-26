@@ -60,7 +60,7 @@ export const GameCard = memo(function GameCard({ game, members = [game], index =
   return (
     <div className="game-card relative" style={{ "--accent": `hsl(${titleHue(game.title)} 80% 62%)` } as CSSProperties} onPointerEnter={() => setAmbient(ambientFor(game))}>
     <button type="button"
-      className="group relative grid w-full animate-card-in gap-3 text-left focus-visible:outline-none"
+      className="group relative grid w-full animate-card-in gap-3 text-left"
       style={{ animationDelay: `${Math.min(index, 18) * 28}ms` } as CSSProperties}
       onClick={() => openGame(game.id, tilt.current?.querySelector<HTMLElement>(".cover"))}
       onFocus={() => setAmbient(ambientFor(game))}
@@ -70,7 +70,7 @@ export const GameCard = memo(function GameCard({ game, members = [game], index =
     >
       <div
         ref={tilt}
-        className="relative transition-transform duration-300 ease-expo will-change-transform [transform:perspective(800px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))_scale(1)] group-hover:[transform:perspective(800px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))_translateY(-6px)_scale(1.03)] group-focus-visible:-translate-y-1.5"
+        className="relative transition-transform duration-300 ease-expo [transform:perspective(800px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))_scale(1)] group-hover:[transform:perspective(800px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))_translateY(-6px)_scale(1.03)] group-focus-visible:-translate-y-1.5"
       >
         <Cover game={game} />
         <span
@@ -88,10 +88,10 @@ export const GameCard = memo(function GameCard({ game, members = [game], index =
         )}
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
           {game.installed && (
-            <span className="rounded-full bg-aurora/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-950 shadow-lg backdrop-blur">Instalado</span>
+            <span className="rounded-full bg-aurora/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-deep shadow-lg backdrop-blur">Instalado</span>
           )}
           {!game.owned && (
-            <span className="rounded-full bg-ember/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-950 shadow-lg backdrop-blur">Wishlist</span>
+            <span className="rounded-full bg-ember/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-deep shadow-lg backdrop-blur">Wishlist</span>
           )}
         </div>
       </div>

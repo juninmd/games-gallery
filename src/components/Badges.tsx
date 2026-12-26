@@ -27,5 +27,5 @@ export function ProviderTag({ id }: { id: string }) {
 }
 
 export function StatusPill({ status }: { status: PlayStatus }) {
-  return <Badge style={{ color: STATUS_COLOR[status] }}>{STATUS_LABEL[status]}</Badge>;
+  return <Badge style={{ color: `color-mix(in oklab, ${STATUS_COLOR[status]} 50%, var(--text))` }}>{STATUS_LABEL[status]}</Badge>;
 }

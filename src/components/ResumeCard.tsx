@@ -24,7 +24,7 @@ function ResumeRow({ group, start, minutes }: { group: GameGroup; start: string;
         disabled={plan.kind === "blocked"}
         title={plan.kind === "blocked" ? plan.reason : undefined}
         aria-label={`Retomar ${game.title}`}
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-aurora/90 text-ink-950 transition-transform hover:scale-105 active:scale-95 disabled:opacity-40"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-aurora/90 text-ink-deep transition-transform hover:scale-105 active:scale-95 disabled:opacity-40"
       >
         <Play size={14} aria-hidden />
       </button>

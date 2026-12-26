@@ -8,10 +8,12 @@ import { isTypingOutsideDialog } from "./focus";
  * focus the new screen's h1 (lazy screens mount later, so wait for it to appear).
  */
 export function useViewFocus(view: View, stage: RefObject<HTMLElement | null>) {
-  const first = useRef(true);
+  const previous = useRef(view);
   useEffect(() => {
     document.title = viewTitle(view);
-    if (first.current) { first.current = false; return; }
+    // Same view on mount (including StrictMode's second effect run): initial load is not a navigation.
+    if (previous.current === view) return;
+    previous.current = view;
     const root = stage.current;
     // Focus still inside the stage (e.g. on the Central tabs that survive the switch): keep it there.
     if (!root || root.contains(document.activeElement)) return;

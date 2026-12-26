@@ -34,5 +34,18 @@
 .hours-field, .price-field { width: 6.5rem; }
 .beat-field { max-width: 12rem; }
 
+/* Dock and search shortcuts stay 44px on phones; search field keeps 16px text to avoid iOS zoom. */
+@media (max-width: 860px) {
+  /* 16px fields keep iOS from zooming on focus. */
+  input, select, textarea { font-size: 16px; }
+  .search-lite .sn-field__control, .search-lite input { min-height: 44px; }
+  .brand { min-height: 44px; min-width: 44px; }
+  .omni .sn-omni__suggest button { min-height: 44px; padding-inline: 14px; }
+  .omni .sn-omni__clear { min-height: 44px; }
+  .link { min-height: 44px; }
+  .game-drawer .sn-rating--input button { min-width: 44px; min-height: 44px; }
+  .game-drawer .sn-rating { gap: 0; }
+}
+
 /* Platform cards: the status badge hugs its text at the bottom instead of stretching across the grid cell. */
 .pcard > .sn-badge { justify-self: start; align-self: end; max-width: 100%; }

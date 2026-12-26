@@ -87,7 +87,7 @@ export function HeroCarousel({ slides, groups }: { slides: GameGroup[]; groups: 
           aria-hidden
         >
           {game.coverUrl
-            ? <img src={game.coverUrl} alt="" decoding="async" />
+            ? <img src={game.coverUrl} alt="" width={300} height={400} loading="eager" decoding="async" />
             : <span style={{ background: `radial-gradient(90% 120% at 80% 20%, ${platform?.color ?? "#ff4d8d"}, transparent 70%)` }} />}
         </m.div>
       </AnimatePresence>
@@ -144,9 +144,9 @@ export function HeroCarousel({ slides, groups }: { slides: GameGroup[]; groups: 
           initial={{ opacity: 0, rotateY: -40, x: 40 }}
           animate={{ opacity: 1, rotateY: -14, x: 0 }}
           exit={{ opacity: 0, rotateY: 20, x: -30 }}
-          transition={{ duration: 0.7, ease: EASE }}
+          transition={{ duration: 0.55, ease: EASE }}
         >
-          <Cover game={game} />
+          <Cover game={game} priority />
         </m.button>
       </AnimatePresence>
 

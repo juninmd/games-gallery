@@ -21,7 +21,7 @@ export function NowPlaying() {
 
   return (
     <section aria-label="Jogando agora" className="glass grid gap-2 rounded-2xl p-2.5 [@media(max-height:800px)]:hidden">
-      <h2 className="flex items-center gap-2 px-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-fog/80">
+      <h2 className="flex items-center gap-2 px-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-fog">
         <span className="relative flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-aurora/70" />
           <span className="relative inline-flex size-2 rounded-full bg-aurora" />
@@ -54,7 +54,7 @@ export function NowPlaying() {
       <button
         type="button"
         onClick={pickRandom}
-        className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2 text-xs font-semibold text-mist transition-all duration-300 ease-expo hover:border-rose/50 hover:bg-rose/10 active:scale-95"
+        className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2 text-xs font-semibold text-mist transition-[background-color,border-color,color,transform] duration-200 ease-expo hover:border-rose/50 hover:bg-rose/10 active:scale-95"
       >
         <Dices size={14} aria-hidden /> Sortear do backlog
       </button>

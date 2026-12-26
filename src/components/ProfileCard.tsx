@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { computeProfile } from "../domain/profile";
 import type { Stats } from "../domain/stats";
 import { STATUS_COLOR, STATUS_LABEL, STATUS_ORDER } from "../domain/status";
@@ -9,19 +9,20 @@ const C = 2 * Math.PI * R;
 
 /** Level avatar: gradient ring that fills with progress to the next level. */
 export function LevelRing({ level, progress, size = 56 }: { level: number; progress: number; size?: number }) {
+  const gradientId = useId().replace(/:/g, "");
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`Nível ${level}, ${Math.round(progress * 100)}% para o próximo`}>
       <svg viewBox="0 0 56 56" className="size-full -rotate-90">
         <defs>
-          <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#ff8a4c" /><stop offset=".55" stopColor="#ff4d8d" /><stop offset="1" stopColor="#a56bff" />
           </linearGradient>
         </defs>
         <circle cx="28" cy="28" r={R} fill="none" stroke="rgb(255 255 255 / 9%)" strokeWidth="4" />
         <circle
-          cx="28" cy="28" r={R} fill="none" stroke="url(#ring-grad)" strokeWidth="4" strokeLinecap="round"
+          cx="28" cy="28" r={R} fill="none" stroke={`url(#${gradientId})`} strokeWidth="4" strokeLinecap="round"
           strokeDasharray={C} strokeDashoffset={C * (1 - Math.max(0.02, Math.min(1, progress)))}
-          className="transition-[stroke-dashoffset] duration-1000 ease-expo [filter:drop-shadow(0_0_6px_rgb(255_77_141/0.55))]"
+          className="[filter:drop-shadow(0_0_6px_rgb(255_77_141/0.55))]"
         />
       </svg>
       <span className="absolute inset-[7px] grid place-items-center rounded-full bg-ink-800 font-display text-[17px] font-bold text-mist shadow-[inset_0_1px_0_rgb(255_255_255/0.1)]">
@@ -52,7 +53,7 @@ export function ProfileCard({ stats, compact }: { stats: Stats; compact: boolean
         <div className="min-w-0 flex-1">
           <div className="truncate font-display text-[15px] font-bold leading-tight text-mist">{profile.title}</div>
           <div className="text-[11.5px] text-fog">Nível {profile.level}</div>
-          <div className="mt-1 text-[10.5px] tabular-nums text-fog/80">
+          <div className="mt-1 text-[10.5px] tabular-nums text-fog">
             {(profile.xp - profile.levelStart).toLocaleString("pt-BR")} / {(profile.nextLevelAt - profile.levelStart).toLocaleString("pt-BR")} XP
           </div>
         </div>
@@ -60,7 +61,7 @@ export function ProfileCard({ stats, compact }: { stats: Stats; compact: boolean
       <div className="relative">
         <div className="flex h-1.5 overflow-hidden rounded-full bg-white/[0.07]" role="img" aria-label={STATUS_ORDER.map((s) => `${STATUS_LABEL[s]}: ${stats.byStatus[s]}`).join(", ")}>
           {STATUS_ORDER.map((s) => (
-            <span key={s} className="h-full transition-[width] duration-700 ease-expo" style={{ width: `${(stats.byStatus[s] / total) * 100}%`, background: STATUS_COLOR[s] }} />
+            <span key={s} className="h-full" style={{ width: `${(stats.byStatus[s] / total) * 100}%`, background: STATUS_COLOR[s] }} />
           ))}
         </div>
         <div className="mt-2 flex items-center justify-between text-[10.5px] text-fog">

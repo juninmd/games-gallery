@@ -61,6 +61,7 @@ function StatusPicker({ game }: { game: Game }) {
       {STATUS_ORDER.map((s) => {
         const on = game.status === s;
         const c = STATUS_COLOR[s];
+        const ink = `color-mix(in oklab, ${c} 50%, var(--text))`;
         return (
           <button type="button"
             key={s}
@@ -69,10 +70,10 @@ function StatusPicker({ game }: { game: Game }) {
             tabIndex={on ? 0 : -1}
             onKeyDown={onArrow}
             onClick={(e) => setStatus(s, e.currentTarget)}
-            className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-all duration-300 ease-expo hover:-translate-y-0.5 active:scale-95"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-[background-color,border-color,color,transform] duration-200 ease-expo active:scale-95 sm:min-h-8"
             style={on
-              ? { color: c, borderColor: c, background: `${c}26`, boxShadow: `0 8px 22px -10px ${c}` }
-              : { color: "var(--muted)", borderColor: "rgb(255 255 255 / 10%)", background: "rgb(255 255 255 / 4%)" }}
+              ? { color: ink, borderColor: `color-mix(in oklab, ${c} 55%, var(--text))`, background: `color-mix(in oklab, ${c} 15%, transparent)` }
+              : { color: "var(--muted)", borderColor: "var(--hair)", background: "var(--glass-1)" }}
           >
             <i className="size-2 rounded-full" style={{ background: c, opacity: on ? 1 : 0.55 }} />
             {STATUS_LABEL[s]}
@@ -105,7 +106,7 @@ function HoursStepper({ game }: { game: Game }) {
     if (hours !== undefined) patchGame(game.id, { playtimeH: hours });
     setDraft(text);
   };
-  const step = "grid size-9 place-items-center rounded-xl border border-white/10 bg-white/[0.06] text-mist transition-all duration-200 ease-expo hover:border-rose/50 hover:bg-rose/10 active:scale-90";
+  const step = "grid size-11 place-items-center rounded-xl border border-white/10 bg-white/[0.06] text-mist transition-[background-color,border-color,color,transform] duration-200 ease-expo hover:border-rose/50 hover:bg-rose/10 active:scale-90 sm:size-9";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -119,7 +120,7 @@ function HoursStepper({ game }: { game: Game }) {
       <button type="button" className={step} aria-label="Mais 1 hora" onClick={() => set(game.playtimeH + 1)}><Plus size={15} aria-hidden /></button>
       <span className="mx-1 h-6 w-px bg-white/10" aria-hidden />
       {[2, 5, 10].map((n) => (
-        <button key={n} type="button" onClick={() => set(game.playtimeH + n)} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-fog transition-all duration-200 ease-expo hover:border-aurora/50 hover:text-aurora active:scale-95">
+        <button key={n} type="button" onClick={() => set(game.playtimeH + n)} className="min-h-11 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-fog transition-[background-color,border-color,color,transform] duration-200 ease-expo hover:border-aurora/50 hover:text-aurora active:scale-95 sm:min-h-8">
           +{n} h
         </button>
       ))}

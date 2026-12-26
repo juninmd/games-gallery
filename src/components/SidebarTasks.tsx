@@ -13,7 +13,7 @@ export function SidebarTasks({ compact }: { compact: boolean }) {
     return (
       <div className="relative grid size-10 place-items-center rounded-full glass" role="status" aria-label={`${plural(tasks.length, "tarefa", "tarefas")} em andamento`} title={tasks.map((t) => `${t.label} ${Math.round(t.progress)}%`).join("\n")}>
         <LoaderCircle size={18} className="animate-spin text-aurora" aria-hidden />
-        <span className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-signature text-[10px] font-bold text-white">{tasks.length}</span>
+        <span className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-signature text-[10px] font-bold text-ink-deep">{tasks.length}</span>
       </div>
     );
   }

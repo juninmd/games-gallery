@@ -36,7 +36,7 @@ export function DealCard(p: DealCardProps) {
     <article className="freebie">
       <div className="freebie-art">
         {p.imageUrl && !broken ? (
-          <img src={p.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+          <img src={p.imageUrl} alt="" width={200} height={300} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
         ) : (
           <span className="freebie-fallback"><Tag size={28} aria-hidden /></span>
         )}

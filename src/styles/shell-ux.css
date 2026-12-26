@@ -17,7 +17,7 @@
 
 /* ---------- card stats ---------- */
 .card-stats { display: flex; align-items: flex-end; gap: 8px; height: 22px; margin-top: 4px; }
-.card-hours { flex: none; min-width: 34px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent, var(--text)); }
+.card-hours { flex: none; min-width: 34px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: color-mix(in oklab, var(--accent, var(--text)) 38%, var(--text)); }
 .card-bars { flex: 1; height: 20px; }
 .card-bars rect { fill: var(--hair); }
 .card-bars rect[data-on] { fill: var(--accent, var(--amb-1)); }

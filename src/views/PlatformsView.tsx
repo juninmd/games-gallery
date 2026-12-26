@@ -35,7 +35,7 @@ export function PlatformsView() {
               const sheet = CONSOLE_SHEETS[p.id];
               return (
                 <button type="button" key={p.id} className="pcard" style={{ "--c": p.color } as React.CSSProperties} onClick={() => (sheet ? setOpen(p.id) : go("library", { platformId: p.id }))}>
-                  {sheet && <img className="pcard-photo" src={sheet.photo} alt="" loading="lazy" decoding="async" />}
+                  {sheet && <img className="pcard-photo" src={sheet.photo} alt="" width={160} height={96} loading="lazy" decoding="async" />}
                   <div className="pcard-top"><strong>{p.name}</strong><span>{p.year}</span></div>
                   <div className="pcard-count"><b>{mine.length}</b> {mine.length === 1 ? "jogo" : "jogos"} · {plural(installedCount, "instalado", "instalados")}</div>
                   {p.id === "pc" ? (

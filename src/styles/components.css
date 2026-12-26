@@ -61,7 +61,7 @@
 .board { display: grid; grid-template-columns: repeat(5, minmax(196px, 1fr)); gap: 14px; overflow-x: auto; align-items: start; }
 .col { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: var(--radius); padding: 12px; min-height: 240px; }
 .col.over { background: color-mix(in srgb, var(--c) 14%, var(--panel)); }
-.col h2 { display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--c); }
+.col h2 { display: flex; justify-content: space-between; margin-bottom: 10px; color: color-mix(in oklab, var(--c) 50%, var(--text)); }
 .col h2 small { color: var(--muted); }
 .col-body { display: grid; gap: 8px; max-height: calc(100vh - 230px); overflow-y: auto; }
 .bcard { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
@@ -105,8 +105,9 @@
 .usage { margin-top: 6px; }
 .usage summary { cursor: pointer; font-size: 12px; color: var(--muted); }
 .usage ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; max-height: 180px; overflow: auto; }
-.usage li button { all: unset; cursor: pointer; font-size: 12px; padding: 1px 0; }
+.usage li button { all: unset; cursor: pointer; font-size: 12px; padding: 3px 0; min-height: 24px; display: inline-flex; align-items: center; }
 .usage li button:hover, .usage li button:focus-visible { text-decoration: underline; }
+.usage li button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .needed li { display: flex; align-items: center; gap: 10px; }
 
 /* free games */
@@ -141,8 +142,10 @@
 @media (max-width: 520px) {
   .pagination { width: 100%; justify-content: space-between; gap: 6px; }
 }
-.linkish { all: unset; cursor: pointer; }
+.linkish { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 24px; }
 .linkish:hover, .linkish:focus-visible { text-decoration: underline; }
+.linkish:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 860px) { .linkish { min-height: 44px; } }
 .cards .panel { align-content: start; }
 
 /* Console photos (Platforms page and console sheet). */

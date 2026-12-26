@@ -1,6 +1,4 @@
 /* Tailwind v4 without preflight: the legacy sheets keep owning element resets. */
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/inter";
 @layer theme, base, legacy, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
@@ -15,7 +13,24 @@
 @import "./prisma.css" layer(legacy);
 @import "./shell-ux.css" layer(legacy);
 @import "./light.css" layer(legacy);
+@import "./light-utilities.css" layer(utilities);
 @import "./sonido-bridge.css";
+
+/* Latin-only variable faces: pt-BR accents live in U+0000–00FF; other subsets stay out of the bundle. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+}
 
 @layer base {
   button { background: none; border: 0; padding: 0; font: inherit; color: inherit; }
@@ -41,6 +56,10 @@
   --color-orchid: #a56bff;
   --color-aurora: #46f0c1;
   --color-sky: #5cc8ff;
+  --color-warn: #ffc15e;
+  --color-bad: #ff5d73;
+  /* Fixed dark ink for text sitting on the bright signature gradient or mint badges. */
+  --color-ink-deep: #07080d;
 
   --radius-4xl: 2rem;
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -48,15 +67,11 @@
   --shadow-glow: 0 10px 40px -10px rgb(255 77 141 / 55%);
   --shadow-lift: 0 30px 60px -22px rgb(0 0 0 / 85%);
 
-  --animate-card-in: card-in 0.6s var(--ease-expo) both;
-  --animate-rise: rise 0.7s var(--ease-expo) both;
-  --animate-drift: drift 22s ease-in-out infinite alternate;
-  --animate-sheen: sheen 2.8s ease-in-out infinite;
+  --animate-card-in: card-in 0.4s var(--ease-expo) both;
+  --animate-rise: rise 0.45s var(--ease-expo) both;
 
   @keyframes card-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @keyframes drift { from { transform: translate3d(-4%, -2%, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.12); } }
-  @keyframes sheen { 0%, 60% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(260%) skewX(-18deg); } }
 }
 
 @utility text-gradient {
