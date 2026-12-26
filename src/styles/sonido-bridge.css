@@ -22,10 +22,31 @@
   .game-drawer .sn-dialog__panel { border-radius: 0; }
 }
 
-/* Nine 44px dock items need ~500px: on narrower phones the dock scrolls instead of clipping Central. */
-.sn-dock { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-/* The decorative ring is laid over the content, so it would slide away with the items; the real border stays. */
-.sn-dock::before { display: none; }
+/* Multi-select checkboxes stay square; the 10px Sonido token radius makes 22px boxes look circular. */
+.sn-check__box { border-radius: 5px; }
+
+/* Settings switches keep label and description left, switch right, never orphaned on narrow screens. */
+.panel .sn-switch { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.panel .sn-switch__text { min-width: 0; }
+.panel .sn-switch__track { flex: none; }
+
+/* Opaque search field keeps long placeholders ellipsized instead of clipping mid-word. */
+.omni .sn-omni__input { min-width: 10ch; text-overflow: ellipsis; }
+.omni .sn-omni__input::placeholder { text-overflow: ellipsis; }
+/* Quick filters stay in the topbar's flow, so opening them never slices the page heading below. */
+.omni .omni-suggest {
+  position: static; top: auto; inset-inline: auto; z-index: auto;
+  max-height: min(42dvh, 340px); overflow-y: auto; overscroll-behavior: contain;
+  background: color-mix(in oklab, var(--panel) 97%, transparent);
+  border-color: color-mix(in oklab, var(--text) 18%, transparent);
+}
+
+/* Central tabs wrap into centered rows on phones instead of clipping the leading tab. */
+@media (max-width: 640px) {
+  .central-tabs { margin: 4px 0 18px; }
+  .central-tabs .sn-tabs--pill { display: flex; flex-wrap: wrap; justify-content: center; width: 100%; padding: 4px; gap: 4px; border-radius: 18px; overflow: visible; }
+  .central-tabs .sn-tab { flex: 0 1 auto; justify-content: center; padding-inline: 14px; min-height: 44px; border-radius: 12px; }
+}
 
 /* Compact toolbar select: the label is announced, not shown. */
 .bar-select .sn-field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -35,6 +56,10 @@
 .beat-field { max-width: 12rem; }
 
 /* Dock and search shortcuts stay 44px on phones; search field keeps 16px text to avoid iOS zoom. */
+@media (pointer: coarse), (max-width: 768px) {
+  .sn-omni__kbd, .top-btn-palette { display: none; }
+  .sn-dialog__close { width: 44px; height: 44px; }
+}
 @media (max-width: 860px) {
   /* 16px fields keep iOS from zooming on focus. */
   input, select, textarea { font-size: 16px; }

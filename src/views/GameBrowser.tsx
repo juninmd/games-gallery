@@ -99,7 +99,7 @@ export function GameBrowser({ scope }: { scope: "all" | "installed" }) {
       ) : (
         <header className="lib-head">
           <span className="eyebrow">Sua coleção</span>
-          <h1 className="lib-title text-gradient">{scope === "installed" ? "Instalados" : platform ? platform.name : filtering ? "Resultados" : "Biblioteca"}</h1>
+          <h1 className="lib-title">{scope === "installed" ? "Instalados" : platform ? platform.name : filtering ? "Resultados" : "Biblioteca"}</h1>
         </header>
       )}
       <div className="lib-nums">

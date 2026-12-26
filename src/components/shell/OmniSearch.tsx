@@ -1,8 +1,9 @@
 import { OmniSearch as SonidoOmniSearch, type OmniChip } from "@juninmd/sonido";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { CLEARED_FILTER, hasActiveFilter, type GameFilter } from "../../domain/filter";
 import { absorbTokens, filterChips, parseSearchWord, SEARCH_SUGGESTIONS } from "../../domain/searchTokens";
 import { useUi } from "../../state/ui";
+import { useShellLayout } from "./useShellLayout";
 
 const LIBRARY_VIEWS = new Set(["library", "installed"]);
 
@@ -15,6 +16,8 @@ export function OmniSearch() {
   const filter = useUi((s) => s.filter);
   const setFilter = useUi((s) => s.setFilter);
   const go = useUi((s) => s.go);
+  const layout = useShellLayout();
+  const [suggestOpen, setSuggestOpen] = useState(false);
   const inLibrary = LIBRARY_VIEWS.has(view);
   const chips = useMemo(() => (inLibrary ? filterChips(filter, view === "installed") : []), [filter, inLibrary, view]);
 
@@ -49,23 +52,50 @@ export function OmniSearch() {
 
   const query = inLibrary ? filter.query : "";
   const clearable = inLibrary && hasActiveFilter(filter);
+  const placeholder = chips.length
+    ? "Refinar…"
+    : layout === "tabs"
+      ? "Buscar jogos…"
+      : "Busque ou filtre: “ps2 zerado”, “steam instalado”, “#coop”…";
+  const showSuggestions = suggestOpen && suggestions.length > 0;
+
+  const pickSuggestion = (word: string) => {
+    pick(word);
+    document.querySelector<HTMLInputElement>(".omni input")?.focus();
+  };
 
   return (
-    <SonidoOmniSearch
+    <div
       className="omni"
-      label="Buscar e filtrar jogos"
-      value={query}
-      onChange={onChange}
-      onSubmit={() => onChange(`${query} `)}
-      chips={chips.map((c) => ({ key: c.key, label: c.label, kind: c.kind, color: c.color }))}
-      onRemoveChip={removeChip}
-      onClear={clearable ? () => setFilter(CLEARED_FILTER) : undefined}
-      suggestions={suggestions}
-      onPickSuggestion={pick}
-      suggestionsLabel="Filtros rápidos"
-      suggestionsTitle="Filtros rápidos · digite e aperte espaço"
-      hint="Palavras como plataforma, status, loja ou #tag viram filtros ao apertar espaço. Backspace no campo vazio desfaz o último."
-      placeholder={chips.length ? "Refinar…" : "Busque ou filtre: “ps2 zerado”, “steam instalado”, “#coop”…"}
-    />
+      role="group"
+      aria-label="Busca e filtros"
+      onFocus={() => setSuggestOpen(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSuggestOpen(false);
+      }}
+    >
+      <SonidoOmniSearch
+        className="omni-field"
+        label="Buscar e filtrar jogos"
+        value={query}
+        onChange={onChange}
+        onSubmit={() => onChange(`${query} `)}
+        chips={chips.map((c) => ({ key: c.key, label: c.label, kind: c.kind, color: c.color }))}
+        onRemoveChip={removeChip}
+        onClear={clearable ? () => setFilter(CLEARED_FILTER) : undefined}
+        hint="Palavras como plataforma, status, loja ou #tag viram filtros ao apertar espaço. Backspace no campo vazio desfaz o último."
+        placeholder={placeholder}
+      />
+      {showSuggestions && (
+        <div className="sn-omni__suggest omni-suggest" role="group" aria-label="Filtros rápidos">
+          <p>Filtros rápidos · digite e aperte espaço</p>
+          {suggestions.map((w) => (
+            <button key={w} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pickSuggestion(w)}>
+              {w}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
