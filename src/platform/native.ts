@@ -88,7 +88,8 @@ export async function detectLibraries(): Promise<ProviderDetection[]> {
 
 export interface EmulatorProbe {
   id: string;
-  exe: string;
+  /** Accepted file names, best first. */
+  exes: string[];
 }
 
 export async function detectEmulators(probes: EmulatorProbe[], extraDirs: string[]): Promise<Record<string, string>> {

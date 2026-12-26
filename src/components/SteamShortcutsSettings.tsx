@@ -1,6 +1,7 @@
 import { Button } from "@juninmd/sonido";
 import { Gamepad2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { hostOs } from "../domain/install";
 import { plural } from "../domain/plural";
 import { shortcutEntries } from "../domain/steamShortcuts";
 import { steamAddShortcuts } from "../platform/native";
@@ -16,7 +17,7 @@ export function SteamShortcutsSettings() {
   const emulatorPaths = useLibrary((s) => s.emulatorPaths);
   const toast = useUi((s) => s.toast);
   const [busy, setBusy] = useState(false);
-  const entries = useMemo(() => shortcutEntries(games, { installed: emulators, exePaths: emulatorPaths }), [games, emulators, emulatorPaths]);
+  const entries = useMemo(() => shortcutEntries(games, { installed: emulators, exePaths: emulatorPaths, os: hostOs(navigator.userAgent) }), [games, emulators, emulatorPaths]);
   const native = isTauri();
 
   const run = async () => {

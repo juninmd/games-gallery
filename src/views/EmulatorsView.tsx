@@ -5,10 +5,12 @@ import { PlatformTag } from "../components/Badges";
 import { EmulatorInstallPanel } from "../components/EmulatorInstallPanel";
 import { InstallScript } from "../components/InstallScript";
 import { PlaylistExport } from "../components/PlaylistExport";
+import { executableNames } from "../domain/emulatorExe";
 import { EMULATORS, NO_EMULATOR_NOTE } from "../domain/emulators";
 import { PLATFORMS } from "../domain/platforms";
 import type { EmulatorUsage } from "../domain/emulatorUsage";
 import { emulatorUsage } from "../domain/emulatorUsage";
+import { hostOs } from "../domain/install";
 import { plural } from "../domain/plural";
 import type { Emulator, EmulatorStatus } from "../domain/types";
 import { useLibrary } from "../state/library";
@@ -66,7 +68,7 @@ function EmulatorCard({ emulator: e, usage }: { emulator: Emulator; usage?: Emul
       <p className={`small ${e.needsBios ? "warn-text" : "muted"}`}>{e.needsBios ? "⚠ " : ""}{e.notes}</p>
       <Usage usage={usage} />
       {e.id === "retroarch" && <PlaylistExport />}
-      <pre className="cmd small">{[exePath ?? e.exe, ...e.args].join(" ")}</pre>
+      <pre className="cmd small">{[exePath ?? executableNames(e, hostOs(navigator.userAgent))[0], ...e.args].join(" ")}</pre>
       {exePath ? (
         <p className="muted small">Encontrado em <code>{exePath}</code></p>
       ) : (

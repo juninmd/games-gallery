@@ -28,7 +28,7 @@ export function buildPegasusMetadata(games: Game[], ctx: LaunchContext): { text:
     const emulator = resolveEmulator(list[0]!);
     if (emulator && ctx.installed[emulator.id]) {
       const exe = ctx.exePaths?.[emulator.id] ?? emulator.exe;
-      header.push(`launch: ${[quote(exe), ...renderArgs(emulator, platformId, "{file.path}").map((a) => (/\s|\{file\.path\}/.test(a) ? quote(a) : a))].join(" ")}`);
+      header.push(`launch: ${[quote(exe), ...renderArgs(emulator, platformId, "{file.path}", [], ctx.os).map((a) => (/\s|\{file\.path\}/.test(a) ? quote(a) : a))].join(" ")}`);
     }
     const games = [...list].sort((a, b) => a.title.localeCompare(b.title)).map((g) => {
       const out = [`game: ${line(g.title)}`, `file: ${g.romPath!.trim()}`];
